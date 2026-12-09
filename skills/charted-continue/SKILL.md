@@ -1,19 +1,19 @@
 ---
 name: charted-continue
-description: Continues Charted Coding work for a PR by routing to scaffold, red, or green based on design doc progress. Use when resuming work on a PR, continuing TDD after a break, or when the user invokes charted continue with a design doc and PR number.
+description: Continues Charted Coding work for a waypoint by routing to scaffold, red, or green based on design doc progress. Use when resuming work on a waypoint, continuing TDD after a break, or when the user invokes charted continue with a design doc and waypoint number.
 ---
 
 # Context
 
 - designDocPath: $ARGUMENTS[0]
-- prNumber: $ARGUMENTS[1]
+- waypointNumber: $ARGUMENTS[1]
 - singleTest: true if the invocation asks for "single test" / "just a single test" / `--single-test`, otherwise false
 
-By default, `charted-red` and `charted-green` work on **all** the pending tests of the PR. With `singleTest`, they work on just the next pending test. Forward the `singleTest` option to whichever downstream skill you invoke.
+By default, `charted-red` and `charted-green` work on **all** the pending tests of the waypoint. With `singleTest`, they work on just the next pending test. Forward the `singleTest` option to whichever downstream skill you invoke.
 
 # Goal
 
-Read `${designDocPath}`, inspect the state of PR #${prNumber}, and invoke exactly one downstream skill:
+Read `${designDocPath}`, inspect the state of Waypoint #${waypointNumber}, and invoke exactly one downstream skill:
 
 | Condition                        | Skill to invoke    |
 | -------------------------------- | ------------------ |
@@ -23,29 +23,29 @@ Read `${designDocPath}`, inspect the state of PR #${prNumber}, and invoke exactl
 
 # Steps
 
-## 1. Locate the PR section
+## 1. Locate the waypoint section
 
-In `${designDocPath}`, find the section for PR #${prNumber} under `# PR Plan` — a heading like `## 🚧 PR#N — {pr_title}` (or `## ✅ PR#N — {pr_title}`).
+In `${designDocPath}`, find the section for Waypoint #${waypointNumber} under `# Waypoint Plan` — a heading like `## 🚧 Waypoint #N — {waypoint_title}` (or `## ✅ Waypoint #N — {waypoint_title}`).
 
-Read its `### Tasks` and `### Testing Strategy` subsections. The design doc is the single source of truth for what belongs to this PR.
+Read its `### Tasks` and `### Testing Strategy` subsections. The design doc is the single source of truth for what belongs to this waypoint.
 
 ## 2. Check scaffolding
 
-Scaffolding is **done** when all of the following hold for PR #${prNumber}:
+Scaffolding is **done** when all of the following hold for Waypoint #${waypointNumber}:
 
-- Test file(s) exist for the PR's Testing Strategy scenarios.
+- Test file(s) exist for the waypoint's Testing Strategy scenarios.
 - Each `#### 🚧 {test_title}` scenario has a matching `it.todo("{test_title}", ...)` in a test file (test names are lower case).
 - WIP production files referenced in Tasks exist (classes/components tagged `@deprecated 🚧 work in progress` or equivalent stubs).
 
 Scaffolding is **not done** if any expected test file or WIP source file is missing, or if `it.todo` stubs with design-doc step comments do not yet exist.
 
-**If scaffolding is not done** → read and follow the `charted-scaffold` skill with `${designDocPath}` and `${prNumber}`. **Stop.**
+**If scaffolding is not done** → read and follow the `charted-scaffold` skill with `${designDocPath}` and `${waypointNumber}`. **Stop.**
 
 ## 3. Find the next pending test
 
-In the PR's `### Testing Strategy`, pick the **first** heading still marked `#### 🚧 {test_title}` (not `#### ✅`).
+In the waypoint's `### Testing Strategy`, pick the **first** heading still marked `#### 🚧 {test_title}` (not `#### ✅`).
 
-If every test is `#### ✅`, report that PR #${prNumber} is complete and **stop**.
+If every test is `#### ✅`, report that Waypoint #${waypointNumber} is complete and **stop**.
 
 ## 4. Locate the matching test file
 
@@ -66,7 +66,7 @@ Open `testFilePath` and inspect the `it.todo` body for the pending test:
 
 **Implemented** → read and follow the `charted-green` skill with `${designDocPath}` and `${testFilePath}` (and the single-test option if `singleTest`).
 
-By default (`singleTest` false), the downstream skill handles all pending tests of the PR: if pending tests live in several test files, run it for each of those files.
+By default (`singleTest` false), the downstream skill handles all pending tests of the waypoint: if pending tests live in several test files, run it for each of those files.
 
 # Rules
 

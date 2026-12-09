@@ -41,11 +41,11 @@ Flip `🚧` to `✅` and `- [ ]` to `- [x]`. Do not edit any other text, heading
 
 Check off items in these sections only:
 
-1. **PR's Testing Strategy** — the `#### 🚧 {test_title}` heading that matches the test you just activated.
-2. **PR's Tasks** — every `- [ ] ...task description...` item whose work is now done and verified by the passing test.
-3. **PR Plan** — the `## 🚧 PR#N — {pr_title}` entry when all of the PR's Tasks and Testing Strategy items are checked off.
+1. **Waypoint's Testing Strategy** — the `#### 🚧 {test_title}` heading that matches the test you just activated.
+2. **Waypoint's Tasks** — every `- [ ] ...task description...` item whose work is now done and verified by the passing test.
+3. **Waypoint Plan** — the `## 🚧 Waypoint #N — {waypoint_title}` entry when all of the waypoint's Tasks and Testing Strategy items are checked off.
 
-If you are unsure whether a PR's Tasks item is done, leave it unchecked.
+If you are unsure whether a waypoint's Tasks item is done, leave it unchecked.
 
 # Rules
 

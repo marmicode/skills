@@ -39,19 +39,19 @@ flowchart TD
   RecipeSearchPage -->|"add({recipe: Recipe}): void"| MealPlanRepository
 ```
 
-# PR Plan
+# Waypoint Plan
 
 ```mermaid
 flowchart LR
-  PR1["PR#1<br>List recipes"]
-  PR2["PR#2<br>Filter recipes"]
-  PR3["PR#3<br>Add recipe to meal plan"]
+  WP1["Waypoint #1<br>List recipes"]
+  WP2["Waypoint #2<br>Filter recipes"]
+  WP3["Waypoint #3<br>Add recipe to meal plan"]
 
-  PR1 --> PR2
-  PR1 --> PR3
+  WP1 --> WP2
+  WP1 --> WP3
 ```
 
-## 🚧 PR#1 — List recipes
+## 🚧 Waypoint #1 — List recipes
 
 ### Tasks
 
@@ -76,7 +76,7 @@ interface RecipeRepository {
 - Mount `RecipeSearchPage` with fake repository returning 3 recipes.
 - Assert all 3 recipes are displayed with their titles.
 
-## 🚧 PR#2 — Filter recipes
+## 🚧 Waypoint #2 — Filter recipes
 
 ### Tasks
 
@@ -105,7 +105,7 @@ function filterRecipes(recipes: Recipe[], query: string): Recipe[];
 - Type "xyz" in search input.
 - Assert "No recipes found" message is displayed.
 
-## 🚧 PR#3 — Add recipe to meal plan
+## 🚧 Waypoint #3 — Add recipe to meal plan
 
 ### Tasks
 

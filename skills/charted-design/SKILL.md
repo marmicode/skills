@@ -112,7 +112,7 @@ Prefer a code snippet over a checkbox. Snippet a type, interface, or signature o
 
 Use a checkbox only when the detail cannot be expressed as a type, interface, or signature (wiring, sequencing, registration).
 
-Do **not** add PR numbers yet — that happens after the PR Plan (see PR Linking below).
+Do **not** add waypoint numbers yet — that happens after the Waypoint Plan (see Waypoint Linking below).
 
 ````markdown
 ```ts
@@ -133,7 +133,7 @@ interface CartRepository {
 
 Ask: _For each component or unit from the design, what behaviors are important to test?_
 
-Format: grouped by component (`##`), each test scenario as a `###` heading with lower-case test titles (e.g. `### displays cart items`) and plain bullet steps underneath. Do **not** add `🚧` markers or PR numbers yet — scenarios will be moved under their PR during PR Linking below.
+Format: grouped by component (`##`), each test scenario as a `###` heading with lower-case test titles (e.g. `### displays cart items`) and plain bullet steps underneath. Do **not** add `🚧` markers or waypoint numbers yet — scenarios will be moved under their waypoint during Waypoint Linking below.
 
 **Example**:
 
@@ -147,9 +147,9 @@ Format: grouped by component (`##`), each test scenario as a `###` heading with 
 - Assert 3 items displayed with labels: "Keyboard", "Mouse", "Monitor".
 ```
 
-### 6. PR Plan
+### 6. Waypoint Plan
 
-Propose ordered, small, focused, incremental PRs that:
+Propose ordered, small, focused, incremental waypoints that:
 
 - Never break existing behavior
 - Are independently reviewable and mergeable
@@ -157,30 +157,30 @@ Propose ordered, small, focused, incremental PRs that:
 
 **Rules**:
 
-- **Scaffolding PR**: If many new files, put WIP scaffolding in its own PR
-- **Tidy-first PR**: If interfaces must change, do backward-compatible changes first (optional params, deprecations)
-- **Feature PRs**: Each adds one slice of user-visible or testable functionality
+- **Scaffolding Waypoint**: If many new files, put WIP scaffolding in its own waypoint
+- **Tidy-first Waypoint**: If interfaces must change, do backward-compatible changes first (optional params, deprecations)
+- **Feature Waypoints**: Each adds one slice of user-visible or testable functionality
 
-Include a Mermaid `flowchart` of PR dependencies. List each PR as a checkbox:
+Include a Mermaid `flowchart` of waypoint dependencies. List each waypoint as a checkbox:
 
 ```markdown
-- [ ] PR#1 — Scaffold Cart component, repository interface, and test files.
-- [ ] PR#2 — Display cart items from repository.
+- [ ] Waypoint #1 — Scaffold Cart component, repository interface, and test files.
+- [ ] Waypoint #2 — Display cart items from repository.
 ```
 
-Write the PR Plan to the design doc file and ask the user to review it there.
+Write the Waypoint Plan to the design doc file and ask the user to review it there.
 
-### 7. PR Linking
+### 7. Waypoint Linking
 
-After the user confirms the PR Plan:
+After the user confirms the Waypoint Plan:
 
-1. For each PR in the confirmed checkbox list, add a `## 🚧 PR#N — {pr_title}` heading under `# PR Plan` (do **not** wrap PRs in `<details>` blocks).
-2. Under each PR heading, add `### Tasks` and `### Testing Strategy` subsections.
-3. Move each `Implementation Details` item into the `### Tasks` subsection of the PR it belongs to. Keep code snippets as code snippets — do not duplicate them as checkboxes.
-4. Move each test scenario from the top-level `# Testing Strategy` into its PR's `### Testing Strategy` as `#### 🚧 {test_title}` (keeping test titles lower case).
+1. For each waypoint in the confirmed checkbox list, add a `## 🚧 Waypoint #N — {waypoint_title}` heading under `# Waypoint Plan` (do **not** wrap waypoints in `<details>` blocks).
+2. Under each waypoint heading, add `### Tasks` and `### Testing Strategy` subsections.
+3. Move each `Implementation Details` item into the `### Tasks` subsection of the waypoint it belongs to. Keep code snippets as code snippets — do not duplicate them as checkboxes.
+4. Move each test scenario from the top-level `# Testing Strategy` into its waypoint's `### Testing Strategy` as `#### 🚧 {test_title}` (keeping test titles lower case).
 5. Verify nothing from `Implementation Details` or the top-level `# Testing Strategy` was left unassigned.
 6. Remove the now-empty `## Implementation Details` and top-level `# Testing Strategy` sections.
-7. Remove the checkbox list from `# PR Plan`; keep the dependency diagram.
+7. Remove the checkbox list from `# Waypoint Plan`; keep the dependency diagram.
 
 ### 8. Alternatives Considered
 
@@ -192,11 +192,11 @@ Ask: _Anything else — open questions, risks, future ideas?_ Leave empty if not
 
 ## Final Step
 
-Ensure all sections are present in the file, apply PR Linking if not done yet, and show the user the final path. The doc should already exist on disk — this step is verification and cleanup, not first-time assembly.
+Ensure all sections are present in the file, apply Waypoint Linking if not done yet, and show the user the final path. The doc should already exist on disk — this step is verification and cleanup, not first-time assembly.
 
 ## Template
 
-> Note: `## Implementation Details` (under `# Design`) and top-level `# Testing Strategy` are used during the interview and removed in step 7 (PR Linking) once all items are moved under their respective PR headings.
+> Note: `## Implementation Details` (under `# Design`) and top-level `# Testing Strategy` are used during the interview and removed in step 7 (Waypoint Linking) once all items are moved under their respective waypoint headings.
 
 ````markdown
 # Goals
@@ -222,13 +222,13 @@ Ensure all sections are present in the file, apply PR Linking if not done yet, a
 {diagram}
 ```
 
-# PR Plan
+# Waypoint Plan
 
 ```mermaid
-{pr_dependency_diagram}
+{waypoint_dependency_diagram}
 ```
 
-## 🚧 PR#N — {pr_title}
+## 🚧 Waypoint #N — {waypoint_title}
 
 ### Tasks
 

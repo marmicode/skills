@@ -70,7 +70,7 @@ design --> review --> scaffold --> red --> green
 
 > Skill: `charted-design`
 
-Everything starts with a **design document**. The AI **interviews you** section by section — goals, non-goals, desired behavior, architecture (with Mermaid diagrams), testing strategy, and a PR plan — then writes the result to `design-docs/`. You stay in the driver's seat: every section is drafted, shown to you, and only committed to the document once you approve it.
+Everything starts with a **design document**. The AI **interviews you** section by section — goals, non-goals, desired behavior, architecture (with Mermaid diagrams), testing strategy, and a waypoint plan — then writes the result to `design-docs/`. You stay in the driver's seat: every section is drafted, shown to you, and only committed to the document once you approve it.
 
 **Why this matters:** A design doc forces you to think through the problem _before_ writing code. It captures decisions, constraints, and scope so nothing is lost or assumed.
 The interview process reduces oversight risk.
@@ -107,7 +107,7 @@ The AI reads the (now reviewed) design doc and generates the **skeleton** of the
 - **No behavior is added or changed** — this is pure structure.
 - Test files are created with `it.todo(...)` stubs whose bodies contain the step-by-step instructions from the design doc's testing strategy, written as comments.
 
-**Why this matters:** Scaffolding separates _where things go_ from _how they work_. It lets you review the file structure, naming, and API surface in a focused PR before any logic exists.
+**Why this matters:** Scaffolding separates _where things go_ from _how they work_. It lets you review the file structure, naming, and API surface in a focused waypoint before any logic exists.
 
 **Produces:** WIP source files + `it.todo(...)` test files
 
@@ -139,11 +139,11 @@ The AI activates the test (converts `it.todo(...)` to `it(...)`) and writes **ju
 
 **Produces:** passing tests + minimal production code
 
-### Resuming a PR
+### Resuming a Waypoint
 
 > Skill: `charted-continue`
 
-When you pick up work after a break — or just want an Agent to figure out the next step — **charted-continue** reads the design doc and inspects PR state, then invokes exactly one downstream skill:
+When you pick up work after a break — or just want an Agent to figure out the next step — **charted-continue** reads the design doc and inspects waypoint state, then invokes exactly one downstream skill:
 
 | Condition                        | Skill invoked      |
 | -------------------------------- | ------------------ |
@@ -151,7 +151,7 @@ When you pick up work after a break — or just want an Agent to figure out the 
 | Next 🚧 test not implemented     | `charted-red`      |
 | Next 🚧 test already implemented | `charted-green`    |
 
-It locates the PR section in the design doc, checks whether WIP files and `it.todo(...)` stubs exist, finds the first pending test (still marked 🚧), and classifies whether that test has real code or only design-doc comments. One skill per run — no skipping ahead.
+It locates the waypoint section in the design doc, checks whether WIP files and `it.todo(...)` stubs exist, finds the first pending test (still marked 🚧), and classifies whether that test has real code or only design-doc comments. One skill per run — no skipping ahead.
 
 **Why this matters:** You don't have to remember where you left off. The skill resumes at scaffold, red, or green automatically.
 

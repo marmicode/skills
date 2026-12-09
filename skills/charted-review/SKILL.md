@@ -25,7 +25,7 @@ Spawn the following four sub-agents **simultaneously** (all in one message). Eac
 | `accessibility-expert` | Accessibility of the proposed UI — ARIA, keyboard navigation, screen-reader support, color contrast, focus management, semantic HTML. |
 | `security-analyst`     | Security implications — input validation, injection risks, auth/authz gaps, data exposure, secure defaults.                           |
 | `ux-expert`            | Usability — interaction patterns, error/empty/loading states, information architecture, responsiveness, cognitive load.               |
-| `xp-coach`             | Engineering practices — testability, incremental delivery, PR plan quality, simplicity, YAGNI, refactoring opportunities.             |
+| `xp-coach`             | Engineering practices — testability, incremental delivery, waypoint plan quality, simplicity, YAGNI, refactoring opportunities.       |
 
 Each sub-agent prompt must include:
 
@@ -44,7 +44,7 @@ Collect the four reviews. Present a **summary table** to the user:
 
 Then list all concerns grouped by expert.
 
-After listing, identify **conflicts** — cases where two or more experts give **contradictory guidance** (e.g., one says "add a confirmation dialog" and another says "reduce interaction steps", or one says "split into more PRs" and another says "too many PRs already").
+After listing, identify **conflicts** — cases where two or more experts give **contradictory guidance** (e.g., one says "add a confirmation dialog" and another says "reduce interaction steps", or one says "split into more waypoints" and another says "too many waypoints already").
 
 # Step 4 — Challenge Round (if conflicts exist)
 

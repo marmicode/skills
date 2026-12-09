@@ -1,6 +1,6 @@
 ---
 name: charted-red
-description: Writes the failing tests of a PR (or just the next one with the single-test option) based on provided design doc and existing todo tests
+description: Writes the failing tests of a waypoint (or just the next one with the single-test option) based on provided design doc and existing todo tests
 ---
 
 # Context
@@ -13,7 +13,7 @@ description: Writes the failing tests of a PR (or just the next one with the sin
 
 Based on the design doc at ${designDocPath} (if present), implement the bodies of the todo tests in ${testFilePath} without enabling them (i.e. keep "it.todo").
 
-- **Default (`singleTest` false)**: implement **all** the not-yet-implemented todo tests in ${testFilePath} that belong to the PR.
+- **Default (`singleTest` false)**: implement **all** the not-yet-implemented todo tests in ${testFilePath} that belong to the waypoint.
 - **Single test (`singleTest` true)**: implement **only the next** not-yet-implemented todo test, then stop.
 
 - Remove the step-by-step comment instructions from the test body and replace them with actual code.
