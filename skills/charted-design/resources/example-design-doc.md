@@ -30,49 +30,14 @@
 
 ```mermaid
 flowchart TD
-  RecipeRepository(("RecipeRepository"))
-  MealPlanRepository(("MealPlanRepository"))
+  RecipeRepository(["RecipeRepository"])
+  MealPlanRepository(["MealPlanRepository"])
 
   RecipeSearchPage -->|"[recipes: Recipe[]]"| RecipeList
   RecipeList -->|"(recipeAdd: Recipe)"| RecipeSearchPage
   RecipeSearchPage -->|"search({query: string}): Recipe[]"| RecipeRepository
   RecipeSearchPage -->|"add({recipe: Recipe}): void"| MealPlanRepository
 ```
-
-## Implementation Details
-
-(Note: this section is removed after the PR Plan is created.)
-
-```ts
-interface Recipe {
-  id: string;
-  title: string;
-}
-
-interface RecipeRepository {
-  getRecipes(): Recipe[];
-}
-
-/**
- * Case-insensitive substring match on `title`.
- * Empty query returns every recipe.
- */
-function filterRecipes(recipes: Recipe[], query: string): Recipe[];
-
-interface MealPlanRepository {
-  addRecipe(recipe: Recipe): void;
-}
-```
-
-- [ ] Scaffold `RecipeSearchPage` with search input and recipe list.
-- [ ] Display all recipes from `RecipeRepository`.
-- [ ] Filter recipes by case-insensitive substring match on title.
-- [ ] Show "No recipes found" when filter matches nothing.
-- [ ] Add `MealPlanRepository` with `addRecipe(recipe: Recipe): void`.
-- [ ] Add "Add to meal plan" button on each recipe row.
-- [ ] Show confirmation toast after a recipe is added.
-
-# Testing Strategy
 
 # PR Plan
 
@@ -86,68 +51,81 @@ flowchart LR
   PR1 --> PR3
 ```
 
-<details>
-<summary>🚧 PR#1 — List recipes</summary>
+## 🚧 PR#1 — List recipes
 
-## Tasks
+### Tasks
 
-- [ ] Add `Recipe` interface with `id` and `title` fields.
-- [ ] Add `RecipeRepository` with `getRecipes(): Recipe[]`.
+```ts
+interface Recipe {
+  id: string;
+  title: string;
+}
+
+interface RecipeRepository {
+  getRecipes(): Recipe[];
+}
+```
+
 - [ ] Scaffold `RecipeSearchPage` with search input and recipe list.
 - [ ] Display all recipes from `RecipeRepository`.
 
-## Testing Strategy
+### Testing Strategy
 
-### 🚧 list recipes
+#### 🚧 list recipes
 
 - Mount `RecipeSearchPage` with fake repository returning 3 recipes.
 - Assert all 3 recipes are displayed with their titles.
 
-</details>
+## 🚧 PR#2 — Filter recipes
 
-<details>
-<summary>🚧 PR#2 — Filter recipes</summary>
+### Tasks
 
-## Tasks
+```ts
+/**
+ * Case-insensitive substring match on `title`.
+ * Empty query returns every recipe.
+ */
+function filterRecipes(recipes: Recipe[], query: string): Recipe[];
+```
 
 - [ ] Filter recipes by case-insensitive substring match on title.
 - [ ] Show "No recipes found" when filter matches nothing.
 
-## Testing Strategy
+### Testing Strategy
 
-### 🚧 filter recipes with matching query
+#### 🚧 filter recipes with matching query
 
 - Mount `RecipeSearchPage` with fake repository returning 3 recipes.
 - Type "pasta" in search input.
 - Assert only matching recipes are displayed.
 
-### 🚧 filter recipes with no results
+#### 🚧 filter recipes with no results
 
 - Mount `RecipeSearchPage` with fake repository returning 3 recipes.
 - Type "xyz" in search input.
 - Assert "No recipes found" message is displayed.
 
-</details>
+## 🚧 PR#3 — Add recipe to meal plan
 
-<details>
-<summary>🚧 PR#3 — Add recipe to meal plan</summary>
+### Tasks
 
-## Tasks
+```ts
+interface MealPlanRepository {
+  addRecipe(recipe: Recipe): void;
+}
+```
 
-- [ ] Add `MealPlanRepository` with `addRecipe(recipe: Recipe): void`.
 - [ ] Add "Add to meal plan" button on each recipe row.
 - [ ] Show confirmation toast after a recipe is added.
 
-## Testing Strategy
+### Testing Strategy
 
-### 🚧 add recipe to meal plan
+#### 🚧 add recipe to meal plan
 
 - Mount `RecipeSearchPage` with fake repositories.
 - Click "Add to meal plan" on the first recipe.
 - Assert `MealPlanRepository.addRecipe` was called with the first recipe.
 - Assert confirmation toast is displayed.
-
-</details>
 
 # Alternatives Considered
 

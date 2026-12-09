@@ -25,16 +25,16 @@ Read `${designDocPath}`, inspect the state of PR #${prNumber}, and invoke exactl
 
 ## 1. Locate the PR section
 
-In `${designDocPath}`, find the section for PR #${prNumber} — a heading like `# 🚧 PR#N - {title}` or `# PR#N - {title}`.
+In `${designDocPath}`, find the section for PR #${prNumber} under `# PR Plan` — a heading like `## 🚧 PR#N — {pr_title}` (or `## ✅ PR#N — {pr_title}`).
 
-Read its **Tasks** and **Testing Strategy** subsections. The design doc is the single source of truth for what belongs to this PR.
+Read its `### Tasks` and `### Testing Strategy` subsections. The design doc is the single source of truth for what belongs to this PR.
 
 ## 2. Check scaffolding
 
 Scaffolding is **done** when all of the following hold for PR #${prNumber}:
 
 - Test file(s) exist for the PR's Testing Strategy scenarios.
-- Each `### 🚧 {test_title}` scenario has a matching `it.todo("{test_title}", ...)` in a test file (test names are lower case).
+- Each `#### 🚧 {test_title}` scenario has a matching `it.todo("{test_title}", ...)` in a test file (test names are lower case).
 - WIP production files referenced in Tasks exist (classes/components tagged `@deprecated 🚧 work in progress` or equivalent stubs).
 
 Scaffolding is **not done** if any expected test file or WIP source file is missing, or if `it.todo` stubs with design-doc step comments do not yet exist.
@@ -43,13 +43,13 @@ Scaffolding is **not done** if any expected test file or WIP source file is miss
 
 ## 3. Find the next pending test
 
-In the PR's **Testing Strategy**, pick the **first** heading still marked `### 🚧 {test_title}` (not `### ✅`).
+In the PR's `### Testing Strategy`, pick the **first** heading still marked `#### 🚧 {test_title}` (not `#### ✅`).
 
-If every test is `### ✅`, report that PR #${prNumber} is complete and **stop**.
+If every test is `#### ✅`, report that PR #${prNumber} is complete and **stop**.
 
 ## 4. Locate the matching test file
 
-Search the project for the `it.todo` whose name matches the pending test title (case-insensitive). Prefer the file under the component or unit named in the nearest `## {Component}` heading above the scenario.
+Search the project for the `it.todo` whose name matches the pending test title (case-insensitive). Prefer the file matching the component or unit referenced in the scenario (or in a component heading above it, if present).
 
 Record the path as `testFilePath`.
 

@@ -12,7 +12,7 @@ description: Writes work-in-progress code and tests based on design doc
 
 Based on the following design doc ${designDocPath}, write WIP code for implementation described in the design doc.
 
-- Focus only on the PR #${prNumber} if provided.
+- Focus only on PR #${prNumber} (`## 🚧 PR#${prNumber} — ...` and its `### Tasks` and `### Testing Strategy` subsections) if provided.
 - If you add a new class, function, or method, make it throw a "🚧 work in progress" error and add the "@deprecated 🚧 work in progress" tag to its jsdoc.
 - If you add a new component, add the "@deprecated 🚧 work in progress" tag to its jsdoc but do not implement the template or methods.
 - **DO NOT ADD ANY NEW BEHAVIOR**.

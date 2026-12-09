@@ -133,14 +133,14 @@ interface CartRepository {
 
 Ask: _For each component or unit from the design, what behaviors are important to test?_
 
-Format: grouped by component (`##`), each test scenario as a `###` heading with plain bullet steps underneath. Do **not** add checkboxes or PR numbers to headings yet — that happens after the PR Plan (see PR Linking below).
+Format: grouped by component (`##`), each test scenario as a `###` heading with lower-case test titles (e.g. `### displays cart items`) and plain bullet steps underneath. Do **not** add `🚧` markers or PR numbers yet — scenarios will be moved under their PR during PR Linking below.
 
 **Example**:
 
 ```markdown
 ## Cart component
 
-### Displays cart items
+### displays cart items
 
 - Arrange fake cart repository to return 3 items: keyboard, mouse, monitor.
 - Mount `Cart` component.
@@ -174,13 +174,13 @@ Write the PR Plan to the design doc file and ask the user to review it there.
 
 After the user confirms the PR Plan:
 
-1. For each PR in the confirmed checkbox list, add a `<details>` block under PR Plan with a `<summary>` title.
-2. Inside each block, add **Tasks** and **Testing Strategy** sections.
-3. Assign each Implementation Details item to the PR it belongs to. Do not copy code snippets as snippets under that PR's Tasks.
-4. Assign each test scenario from the top-level Testing Strategy to the PR it belongs to.
-5. Verify nothing from Implementation Details or the top-level Testing Strategy was left unassigned.
-6. Remove the now-empty Implementation Details and top-level Testing Strategy sections.
-7. Remove the checkbox list from PR Plan; keep the dependency diagram.
+1. For each PR in the confirmed checkbox list, add a `## 🚧 PR#N — {pr_title}` heading under `# PR Plan` (do **not** wrap PRs in `<details>` blocks).
+2. Under each PR heading, add `### Tasks` and `### Testing Strategy` subsections.
+3. Move each `Implementation Details` item into the `### Tasks` subsection of the PR it belongs to. Keep code snippets as code snippets — do not duplicate them as checkboxes.
+4. Move each test scenario from the top-level `# Testing Strategy` into its PR's `### Testing Strategy` as `#### 🚧 {test_title}` (keeping test titles lower case).
+5. Verify nothing from `Implementation Details` or the top-level `# Testing Strategy` was left unassigned.
+6. Remove the now-empty `## Implementation Details` and top-level `# Testing Strategy` sections.
+7. Remove the checkbox list from `# PR Plan`; keep the dependency diagram.
 
 ### 8. Alternatives Considered
 
@@ -196,6 +196,8 @@ Ensure all sections are present in the file, apply PR Linking if not done yet, a
 
 ## Template
 
+> Note: `## Implementation Details` (under `# Design`) and top-level `# Testing Strategy` are used during the interview and removed in step 7 (PR Linking) once all items are moved under their respective PR headings.
+
 ````markdown
 # Goals
 
@@ -207,7 +209,8 @@ Ensure all sections are present in the file, apply PR Linking if not done yet, a
 
 # Desired Behavior
 
-{desired_behavior}
+- [ ] {behavior_1}
+- [ ] {behavior_2}
 
 # Design
 
@@ -219,26 +222,15 @@ Ensure all sections are present in the file, apply PR Linking if not done yet, a
 {diagram}
 ```
 
-## Implementation Details
-
-{implementation_details}
-
-# Testing Strategy
-
-{testing_strategy}
-
 # PR Plan
 
 ```mermaid
 {pr_dependency_diagram}
 ```
 
-{pr_details}
+## 🚧 PR#N — {pr_title}
 
-<details>
-<summary>🚧 PR#N — {pr_title}</summary>
-
-## Tasks
+### Tasks
 
 ```ts
 /**
@@ -251,14 +243,12 @@ interface CartRepository {
 
 - [ ] {task_that_cannot_be_a_snippet}
 
-## Testing Strategy
+### Testing Strategy
 
-### 🚧 {test_title}
+#### 🚧 {test_title}
 
 - {step_1}
 - {step_2}
-
-</details>
 
 # Alternatives Considered
 

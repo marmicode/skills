@@ -31,7 +31,7 @@ DO NOT IMPLEMENT ANYTHING THAT IS NOT DIRECTLY RELATED TO THE CURRENT TEST.
 - **Default (`singleTest` false)**: repeat steps 2–3 for every implemented test, one by one, until they are all green.
 - **Single test (`singleTest` true)**: activate and make green **only the next** implemented test, then STOP.
 
-5. Remove the wiprecation (@deprecated 🚧 work in progress) jsdoc from the implementated item if it is done and safe to use.
+5. Remove the wiprecation (@deprecated 🚧 work in progress) jsdoc from the implemented item if it is done and safe to use.
 
 # Design Doc Progress
 
@@ -41,11 +41,11 @@ Flip `🚧` to `✅` and `- [ ]` to `- [x]`. Do not edit any other text, heading
 
 Check off items in these sections only:
 
-1. **PR's Testing Strategy** — the `### 🚧 {test_title}` heading that matches the test you just activated.
-2. **PR's Tasks** — every `- [ ] ...taslk description...` item whose work is now done and verified by the passing test.
-3. **PR Plan** — the `## 🚧 {pr_title}` entry when all PR's Tasks and Testing Strategy items are checked off.
+1. **PR's Testing Strategy** — the `#### 🚧 {test_title}` heading that matches the test you just activated.
+2. **PR's Tasks** — every `- [ ] ...task description...` item whose work is now done and verified by the passing test.
+3. **PR Plan** — the `## 🚧 PR#N — {pr_title}` entry when all of the PR's Tasks and Testing Strategy items are checked off.
 
-If you are unsure whether an Implementation Details item is done, leave it unchecked.
+If you are unsure whether a PR's Tasks item is done, leave it unchecked.
 
 # Rules
 
