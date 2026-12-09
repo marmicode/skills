@@ -37,6 +37,15 @@ flowchart TD
   RecipeList -->|"(recipeAdd: Recipe)"| RecipeSearchPage
   RecipeSearchPage -->|"search({query: string}): Recipe[]"| RecipeRepository
   RecipeSearchPage -->|"add({recipe: Recipe}): void"| MealPlanRepository
+
+  classDef changed fill:#fed7aa,stroke:#ea580c,color:#000
+  classDef added fill:#bbf7d0,stroke:#16a34a,color:#000
+
+  class MealPlanRepository changed
+  class RecipeSearchPage,RecipeList added
+
+  linkStyle 0,1,2 stroke:#16a34a,stroke-width:2px
+  linkStyle 3 stroke:#ea580c,stroke-width:2px
 ```
 
 # Waypoint Plan

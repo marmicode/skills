@@ -101,6 +101,25 @@ Produce a Mermaid `flowchart` of key components and interactions.
 - `[input1: Type1]` = Angular/React/Vue inputs/props or backend request/event parameters
 - `(output1: Type1)` = Angular/React/Vue outputs/callbacks or backend response/events
 - Use `<br>` in labels to avoid truncation
+- Colors (blocks and arrows):
+  - Default (unstyled) = existing unchanged
+  - Orange = existing, changed
+  - Green = new
+
+**Color styling** (add at the bottom of the flowchart when applicable; omit unchanged blocks and arrows):
+
+```
+  classDef changed fill:#fed7aa,stroke:#ea580c,color:#000
+  classDef added fill:#bbf7d0,stroke:#16a34a,color:#000
+
+  class ExistingChangedBlock changed
+  class NewBlockA,NewBlockB added
+
+  linkStyle 0,1 stroke:#16a34a,stroke-width:2px
+  linkStyle 2 stroke:#ea580c,stroke-width:2px
+```
+
+Use 0-based arrow indices in `linkStyle` matching the declaration order of arrows in the diagram.
 
 Write the diagram to the design doc file and ask the user to review it there.
 
