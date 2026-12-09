@@ -13,7 +13,7 @@ Ground every level in the codebase when available.
 
 - **`L1` (Quick):** Single pass — Goals/Non-Goals clarity, codebase fit, major architectural/semantic contradictions, obvious blockers.
 - **`L2` (Standard):** Single pass — `L1` + cross-section consistency, per-waypoint TDD closure (every feature task driven by a test in that waypoint), breaking changes needing a tidy-first waypoint, and whatever domain lenses fit the doc (e.g., security, accessibility/UX, performance, migrations). Flag semantic contradictions, not formatting nits.
-- **`L3` (Deep):** `L2`, fanning out core (*Architecture & Contracts*, *Implementability & TDD*) and relevant domain lenses to parallel subagents (sequential fallback if unsupported; no `.cursor/agents`, no Challenge Round) + strict falsification pass. Cap each lens at ≤5 cited findings with concrete failure scenarios; skip praise.
+- **`L3` (Deep):** `L2`, fanning out core (*Architecture*, *Testing Strategy*, *Reviewability & Slicing*) and relevant domain profiles (e.g., *UX, Accessibility & i18n*, *Security & Privacy*, *Legal & Compliance*, *Performance, Reliability & Ops*, *Data & Migrations*) to parallel subagents (sequential fallback if unsupported) + strict falsification pass. Keep each lens focused on high-signal, cited findings with concrete failure scenarios; skip praise.
 
 # Synthesis & Output
 Fact-check every finding against the doc and repo (drop only falsified or duplicate items; never silently censor a real domain risk). Rank by blast radius and collapse low-priority nits into the footnote.
