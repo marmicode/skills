@@ -55,6 +55,7 @@ It plays well with the Charted Coding workflow: `charted-red` and `charted-green
 <tr><td><a href="#4-red"><code>charted-red</code></a></td><td>Writes the next failing test based on provided design doc and existing todo tests</td></tr>
 <tr><td><a href="#5-green"><code>charted-green</code></a></td><td>Progressively activates todo tests one at a time, updates implementation code until each passes (verified via Wallaby), then moves to the next—following the design doc as the single source of truth.</td></tr>
 <tr><td><a href="#continue"><code>charted-continue</code></a></td><td>Sometimes, you will forget where you left off. This skill figure it out.</td></tr>
+<tr><td><a href="#autopilot"><code>charted-autopilot</code></a></td><td>Runs the full Charted Coding cycle (scaffold → commit → red → commit → green → commit → finalize) autonomously for a waypoint or all waypoints (<code>--all</code>) using single-intent commits.</td></tr>
 </tbody>
 </table>
 
@@ -156,6 +157,22 @@ It locates the waypoint section in the design doc, checks whether WIP files and 
 **Why this matters:** You don't have to remember where you left off. The skill resumes at scaffold, red, or green automatically.
 
 **Produces:** delegates to the appropriate downstream skill (one step per invocation)
+
+### Autopilot
+
+> Skill: `charted-autopilot`
+
+When you want to turn the autonomy dial up and run the full cycle without manual hand-offs between phases, **charted-autopilot** orchestrates the entire pipeline for a waypoint — or all pending waypoints with `--all` — committing each phase as a **single-intent commit**:
+
+```
+scaffold --> commit --> red --> commit --> green --> commit --> finalize
+```
+
+If neither a waypoint number nor `--all` is provided, it lists the pending waypoints from the design doc and asks you to choose before making any edits.
+
+**Why this matters:** You keep the reviewability and rewindability of single-intent commits (structure, tests, implementation, and finalization each in their own commit) while letting the agent drive an entire waypoint or design doc end-to-end.
+
+**Produces:** single-intent commits covering scaffold, red, green, and any remaining waypoint tasks
 
 ## License
 
