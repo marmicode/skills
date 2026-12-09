@@ -5,7 +5,7 @@ description: Repo-grounded review of a Charted Coding design doc before implemen
 
 # Inputs
 - `designDocPath`: `$ARGUMENTS[0]` (locate or ask if omitted).
-- `level`: `L1` (`quick`), `L2` (`standard`), or `L3` (`deep`). If omitted, ask the user to choose (`AskUserQuestion` if available). Never auto-detect or silently switch levels.
+- `level`: `L1` (`quick`), `L2` (`standard`, default), or `L3` (`deep`). Never auto-detect or silently switch levels.
 - `waypointNumber` (optional, e.g. `#2`): scope review to that waypoint only when explicitly provided.
 
 # Scrutiny Levels
