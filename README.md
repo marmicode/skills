@@ -7,6 +7,7 @@ A collection of AI agent skills to fix trust issues.
 | [Charted Coding](#charted-coding)     | A workflow that turns feature ideas into production code through incremental steps — design, review, scaffold, red, green. |
 | [`angular-testing`](#angular-testing) | Writes, fixes and reviews Angular tests following the Pragmatic Angular Testing approach.                                  |
 | [`pr-compass`](#pr-compass)           | Analyzes PR commits one by one and updates the PR description with Review Focus Highlights and a Commit Analysis table.    |
+| [`apply-tidy-ups`](#apply-tidy-ups)   | Applies `// TIDYUP` deferred-cleanup markers on a branch and captures reusable conventions into `workspace-conventions`.   |
 
 ## Installation
 
@@ -46,6 +47,16 @@ Analyzes every commit of a GitHub pull request one by one and updates the PR des
 - **Incremental & idempotent PR updates**: preserves existing author-written PR context, reuses already-analyzed rows by commit SHA on re-runs (inspecting only new or rewritten commits, unless `--full` is passed), and refreshes **Review Focus Highlights** across the updated table.
 
 It pairs naturally with Charted Coding's single-intent commits, giving reviewers an instant map of structure, tests, and behavior across a PR.
+
+## Apply Tidy-Ups
+
+> Skill: `apply-tidy-ups`
+
+Applies `// TIDYUP` deferred-cleanup markers introduced on the current branch and turns recurring feedback into durable repo conventions:
+
+- **Deferred cleanup**: finds all `// TIDYUP` comments introduced since the base branch, applies each requested cleanup, and removes the markers.
+- **Convention capture**: evaluates each cleanup to distinguish reusable conventions from one-off fixes, generalizes them into imperative rules, and persists them under `.agents/skills/workspace-conventions/` using bundled templates.
+- **Focused commits**: groups similar `// TIDYUP` cleanups into their own commits (`refactor: 🛠️ tidy up ...`), keeps unrelated cleanups separate, and commits captured conventions separately (`docs: 📝 capture workspace conventions`).
 
 ## Charted Coding
 
