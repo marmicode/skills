@@ -104,6 +104,8 @@ Attach these sparse flags inline in the **Risk** column (e.g. 🟢 low · `flag`
 | `security`     | Touches authentication, authorization, input sanitization, cryptography, secrets, or trust boundaries.        |
 | `deps`         | Adds, removes, or upgrades dependencies (especially major bumps or transitive runtime changes).               |
 | `mixed-intent` | Mixes `structural` and `behavioral` changes in the same commit (or diff contradicts a `refactor:` message).   |
+| `needle`       | Contains something unusual, surprising, or subtly tricky that reviewers will want to look at closely (e.g. non-obvious workarounds, subtle edge-case hacks, or a tricky detail tucked inside a routine commit). |
+| `complex`      | Introduces or modifies complex code (e.g. high cyclomatic complexity, deeply nested branching, or intricate control/state flow). |
 
 # Output Format
 
@@ -114,8 +116,8 @@ Use this exact structure inside the markers:
 ## Review Focus Highlights
 
 - **Public API / contracts (if any)** — <Call out commits flagged `public-api` or `breaking` so reviewers check exported naming, types, and compatibility first.>
-- **<Highest-risk / flagged focus area>** — <Why commits with `🔴 high` risk or `migration` / `security` flags deserve close attention and what specifically to verify (invariants, edge cases, rollback safety, error handling).>
-- **<Mixed-intent / surprises (if any)>** — <Flag commits marked `mixed-intent` or whose diff contradicts their message (e.g. a `refactor:` that alters behavior).>
+- **<Highest-risk / flagged focus area>** — <Why commits with `🔴 high` risk or `migration` / `security` / `complex` flags deserve close attention and what specifically to verify (invariants, edge cases, rollback safety, error handling, or opportunities to simplify complex logic).>
+- **<Mixed-intent / surprises (if any)>** — <Flag commits marked `mixed-intent` or `needle` — e.g. diffs that contradict their message (`refactor:` altering behavior) or unusual/tricky spots reviewers should inspect closely.>
 - **Safe to skim** — <Group purely mechanical, scaffolding, docs, or test-only commits so reviewers know where they can move quickly.>
 
 ## Commit Analysis
@@ -133,8 +135,9 @@ Use this exact structure inside the markers:
 ## Review Focus Highlights
 
 - **Public API ([feat: scaffold discount calculator](https://github.com/acme/shop/pull/42/commits/1a2b3c4...))** — Introduces exported `DiscountCalculator` signature; verify method names and input types before digging into implementation details.
-- **Core pricing logic ([feat: apply tiered discount rules](https://github.com/acme/shop/pull/42/commits/8f12c3a...))** — Verify rounding boundaries at tier thresholds and confirm zero-quantity carts cannot produce negative totals.
+- **Core pricing logic ([feat: apply tiered discount rules](https://github.com/acme/shop/pull/42/commits/8f12c3a...))** — High branching complexity across overlapping tiers (`complex`); verify rounding boundaries at tier thresholds and confirm zero-quantity carts cannot produce negative totals.
 - **Mixed intent ([refactor: simplify checkout adapter](https://github.com/acme/shop/pull/42/commits/4b91e0d...))** — Labeled as a refactor, but changes timeout retry behavior from 3 attempts to 1; review retry semantics carefully.
+- **Tricky spot ([fix: parse promo expiry timestamps](https://github.com/acme/shop/pull/42/commits/2e7a9c1...))** — Manually slices ISO date strings to work around a timezone parsing quirk (`needle`); double-check DST and non-UTC offset behavior.
 - **Safe to skim** — Test-only specs (`5d6e7f8`) and docs update (`9a0b1c2`) do not alter production behavior.
 
 ## Commit Analysis
@@ -143,8 +146,9 @@ Use this exact structure inside the markers:
 | --- | --- | --- | --- | --- |
 | [feat: scaffold discount calculator](https://github.com/acme/shop/pull/42/commits/1a2b3c4...) | `core`, `test` | `structural` | 🟢 low · `public-api` | Exports `DiscountCalculator` WIP stubs and `it.todo` tests without changing production behavior. |
 | [test: specify tiered discount scenarios](https://github.com/acme/shop/pull/42/commits/5d6e7f8...) | `test` | `structural` | 🟢 low | Adds unit test cases only; production code is untouched. |
-| [feat: apply tiered discount rules](https://github.com/acme/shop/pull/42/commits/8f12c3a...) | `core`, `test` | `behavioral` | 🔴 high | Implements pricing calculation and activates tests; errors directly impact order totals. |
+| [feat: apply tiered discount rules](https://github.com/acme/shop/pull/42/commits/8f12c3a...) | `core`, `test` | `behavioral` | 🔴 high · `complex` | Implements nested tiered pricing calculation and activates tests; high branching complexity directly impacts order totals. |
 | [refactor: simplify checkout adapter](https://github.com/acme/shop/pull/42/commits/4b91e0d...) | `infra` | `structural`, `behavioral` | 🟡 medium · `mixed-intent` | Restructures HTTP adapter and reduces retry count from 3 to 1 on transient failures. |
+| [fix: parse promo expiry timestamps](https://github.com/acme/shop/pull/42/commits/2e7a9c1...) | `core` | `behavioral` | 🟡 medium · `needle` | Uses a manual ISO string slicing workaround for timezone parsing edge cases that merits a close look. |
 | [docs: document discount tiers](https://github.com/acme/shop/pull/42/commits/9a0b1c2...) | `docs` | `structural` | 🟢 low | Updates README documentation only. |
 <!-- pr-compass:end -->
 ```
@@ -152,7 +156,7 @@ Use this exact structure inside the markers:
 # Rules
 
 - **Judge the diff, not the commit message**: A `refactor:` or `chore:` commit that changes runtime behavior is `behavioral` (or `structural`, `behavioral` with `mixed-intent`) and should be called out in Review Focus Highlights.
-- **Auto-surface high-signal flags**: Whenever any commit carries `public-api`, `breaking`, `migration`, `security`, or `mixed-intent`, surface it in **Review Focus Highlights** with what specifically to verify (e.g. contract shape and naming for `public-api`, rollback safety for `migration`).
+- **Auto-surface high-signal flags**: Whenever any commit carries `public-api`, `breaking`, `migration`, `security`, `mixed-intent`, `needle`, or `complex`, surface it in **Review Focus Highlights** with what specifically to verify (e.g. contract shape and naming for `public-api`, rollback safety for `migration`, the exact tricky spot for `needle`, or branching/simplification opportunities for `complex`).
 - **Test-only commits**: Assign `test` and `structural` (production behavior is untouched).
 - **Link to the PR commit diff**: Always link each commit subject to `<pr-url>/commits/<full-sha>` so reviewers stay inside GitHub's PR review view. Escape `|`, `[`, and `]` inside commit subjects so links and table cells stay valid.
 - **Keep Review Focus Highlights selective**: Aim for 3–6 high-signal bullets. Highlighting every commit defeats the purpose of helping reviewers focus.
