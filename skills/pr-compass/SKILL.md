@@ -1,6 +1,6 @@
 ---
 name: pr-compass
-description: Analyzes every commit of a GitHub pull request one by one and updates the PR description with Review Focus Highlights and a Commit Analysis table (linked GitHub commit diff, layers, change type, risk, rationale). Use whenever the user asks to analyze, classify, or document a PR's commits, add a commit analysis table or review focus highlights to a PR description, help reviewers navigate a PR, or invokes pr-compass.
+description: Analyzes every commit of a GitHub pull request and updates the PR description with Review Focus Highlights and a Commit Analysis table (linked GitHub commit diff, layers, change type, risk, rationale). Use whenever the user asks to analyze, classify, or document a PR's commits, add a commit analysis table or review focus highlights to a PR description, help reviewers navigate a PR, or invokes pr-compass.
 ---
 
 # Context
@@ -37,15 +37,21 @@ Inspect `body` for an existing `## Commit Analysis` table (inside `<!-- pr-compa
   - **Early exit**: if no commits were added, removed, or reordered, inform the user that the PR compass is already up to date and stop without editing the PR.
 - **If no table exists yet (or `full` is `true`)**: queue every commit in the PR.
 
-## 3. Inspect queued commits one by one
+## 3. Inspect queued commits
 
-Iterate through each queued commit **oldest-first** and inspect its own diff individually:
+Use a **whole-PR diff first, targeted per-commit fallback** strategy for full runs, and direct per-commit inspection for small incremental updates:
 
-- When the commit is present in local git: run `git show --stat <sha>` and `git show <sha>`.
-- When the commit is not local (e.g. another branch/fork): inspect it via `gh api repos/{owner}/{repo}/commits/<sha>`.
-- For branch-sync merge commits (e.g. merging `main` into the PR branch), inspect only conflict resolutions or changes introduced relative to the PR branch rather than attributing upstream commits to the PR.
-
-Do not shortcut by reading only the squashed PR diff (`gh pr diff`) — a commit's true change type and risk only show up in its own diff (for example, a later commit may alter code added earlier, or a `refactor:` commit may quietly change behavior).
+- **Full analysis (no existing table, `full` is `true`, or most commits queued)**:
+  1. Read the full squashed PR diff once via `gh pr diff [pr]` to understand the actual end-state code, cross-file interactions, risk, and subtle `needle` / `complex` / `public-api` issues.
+  2. Build a lightweight commit-to-files map in chronological (oldest-first) order without fetching per-commit patches:
+     - When commits are present in local git: run `git log --reverse --stat --format="=== %H %s" <base>..<head>` (or `--name-only`).
+     - When commits are not local (e.g. another branch/fork): use the `commits` list from `gh pr view` and only fetch individual commit metadata via `gh api repos/{owner}/{repo}/commits/<sha>` if needed.
+  3. **Targeted per-commit fallback**: only run `git show <sha>` (or `gh api repos/{owner}/{repo}/commits/<sha>`) for specific commits when needed to resolve ambiguity:
+     - Multiple non-trivial commits modify the same production file and SHA attribution for a finding (`needle`, `complex`, `public-api`, etc.) is unclear.
+     - A commit labeled `refactor:` / `chore:` / `style:` touches production files in the commit map and may hide a `mixed-intent` behavioral change.
+     - A branch-sync merge commit (e.g. merging `main` into the PR branch) needs conflict-resolution inspection so upstream commits are not attributed to the PR.
+- **Incremental update (existing table, only a few new commits queued)**:
+  - Inspect only the newly queued commits individually, oldest-first, via `git show <sha>` (when local) or `gh api repos/{owner}/{repo}/commits/<sha>` (when not local) so you avoid re-reading the entire PR diff for 1–2 new commits. For branch-sync merge commits, inspect only conflict resolutions or changes introduced relative to the PR branch.
 
 ## 4. Classify each queued commit
 
