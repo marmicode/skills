@@ -21,12 +21,11 @@
 
 # Design
 
-- `RecipeSearchPage` owns the search input and filtered recipe list.
-- `RecipeRepository` service provides the full recipe catalog.
-- `MealPlanRepository` service stores recipes added to the current meal plan.
-- Filtering is case-insensitive substring match on recipe title.
+- `RecipeSearchPage` owns the search query state and renders `RecipeList`.
+- `RecipeRepository` (existing, unchanged) supplies the full recipe catalog.
+- `MealPlanRepository` (existing, changed) stores recipes added to the active meal plan.
 
-## Diagram
+## Component Diagram
 
 ```mermaid
 flowchart TD
@@ -35,8 +34,8 @@ flowchart TD
 
   RecipeSearchPage -->|"[recipes: Recipe[]]"| RecipeList
   RecipeList -->|"(recipeAdd: Recipe)"| RecipeSearchPage
-  RecipeSearchPage -->|"search({query: string}): Recipe[]"| RecipeRepository
-  RecipeSearchPage -->|"add({recipe: Recipe}): void"| MealPlanRepository
+  RecipeSearchPage -->|"getRecipes(): Recipe[]"| RecipeRepository
+  RecipeSearchPage -->|"addRecipe(recipe: Recipe): void"| MealPlanRepository
 
   classDef changed fill:#fed7aa,stroke:#ea580c,color:#000
   classDef added fill:#bbf7d0,stroke:#16a34a,color:#000
@@ -47,6 +46,30 @@ flowchart TD
   linkStyle 0,1,2 stroke:#16a34a,stroke-width:2px
   linkStyle 3 stroke:#ea580c,stroke-width:2px
 ```
+
+## Contracts & Logic
+
+Extends `MealPlanRepository` with `addRecipe` and introduces a client-side `filterRecipes` helper (case-insensitive substring match on `title`).
+
+<details>
+<summary>TypeScript contracts & filtering pseudo-code</summary>
+
+```ts
+interface MealPlanRepository {
+  addRecipe(recipe: Recipe): void;
+}
+
+/**
+ * Empty or whitespace-only query returns every recipe.
+ */
+function filterRecipes(recipes: Recipe[], query: string): Recipe[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return recipes;
+  return recipes.filter((recipe) => recipe.title.toLowerCase().includes(normalized));
+}
+```
+
+</details>
 
 # Waypoint Plan
 
@@ -64,19 +87,8 @@ flowchart LR
 
 ### Tasks
 
-```ts
-interface Recipe {
-  id: string;
-  title: string;
-}
-
-interface RecipeRepository {
-  getRecipes(): Recipe[];
-}
-```
-
-- [ ] Scaffold `RecipeSearchPage` with search input and recipe list.
-- [ ] Display all recipes from `RecipeRepository`.
+- [ ] Scaffold `RecipeSearchPage` and `RecipeList` with the inputs/outputs from `# Design`.
+- [ ] Load and render recipes from `RecipeRepository.getRecipes()`.
 
 ### Testing Strategy
 
@@ -89,16 +101,8 @@ interface RecipeRepository {
 
 ### Tasks
 
-```ts
-/**
- * Case-insensitive substring match on `title`.
- * Empty query returns every recipe.
- */
-function filterRecipes(recipes: Recipe[], query: string): Recipe[];
-```
-
-- [ ] Filter recipes by case-insensitive substring match on title.
-- [ ] Show "No recipes found" when filter matches nothing.
+- [ ] Implement `filterRecipes` from `# Design` and wire the search input in `RecipeSearchPage`.
+- [ ] Show "No recipes found" when the filtered list is empty.
 
 ### Testing Strategy
 
@@ -118,14 +122,8 @@ function filterRecipes(recipes: Recipe[], query: string): Recipe[];
 
 ### Tasks
 
-```ts
-interface MealPlanRepository {
-  addRecipe(recipe: Recipe): void;
-}
-```
-
-- [ ] Add "Add to meal plan" button on each recipe row.
-- [ ] Show confirmation toast after a recipe is added.
+- [ ] Add `addRecipe` to `MealPlanRepository` (and its fake) per `# Design`.
+- [ ] Wire the "Add to meal plan" action from `RecipeList` through `RecipeSearchPage` and show a confirmation toast.
 
 ### Testing Strategy
 
@@ -138,8 +136,10 @@ interface MealPlanRepository {
 
 # Alternatives Considered
 
-- **Client-side regex search** — Rejected; substring match is simpler and sufficient.
-- **Inline meal plan sidebar** — Rejected; out of scope; confirmation toast is enough for now.
+| Decision | Chosen | Rejected | Why |
+|---|---|---|---|
+| Search matching | Case-insensitive substring | Client-side regex | Simpler, predictable, no regex escaping edge cases |
+| Add feedback | Confirmation toast | Inline meal plan sidebar | Out of scope for this iteration; toast gives immediate confirmation |
 
 # Kitchen Sink
 

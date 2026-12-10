@@ -1,61 +1,70 @@
 ---
 name: charted-design
-description: Interviews the user section by section to collaboratively produce design documents. Use when creating a design doc, starting feature design, or when the user invokes the design command.
+description: Interviews the user section by section to collaboratively produce single-file Charted Coding design documents. Use when creating or refactoring a design doc, starting feature design, planning architecture and waypoints, or when the user invokes the design command.
 ---
 
 # Collaborative Design Document
 
 ## Goal
 
-Interview the user section by section to produce a design document. Use AskUserQuestion tool if available.
-IMPORTANT: Write the current state to the resolved design docs folder after each section (see **Design Docs Location** below).
-The design doc file on disk is the primary deliverable.
-Adapt the interview to feature complexity.
+Collaboratively produce a single-file design document (`NNN-short-kebab-title.md`) by interviewing the user section by section. Use `AskUserQuestion` when available.
+
+The design doc file on disk is the primary deliverable — update it after each section rather than keeping drafts only in chat.
+
+## Core Principles
+
+Keep these principles in mind across every section:
+
+- **Single file, scannable first:** One Markdown file serves both humans reviewing the architecture and downstream Charted Coding skills executing waypoints. Keep the top level clean and scannable; fold verbose technical details inside `<details>` blocks.
+- **State each fact once (zero duplication):** Every detail has one natural home:
+  - `# Goals` / `# Non-Goals` → why this matters and scope boundaries
+  - `# Desired Behavior` → user-visible outcomes
+  - `# Design` → durable architecture, contracts, data models, APIs, flows, and algorithms
+  - `# Waypoint Plan` → delivery order, per-slice wiring/behavior tasks, and test scenarios (referencing `# Design`, never restating it)
+- **Adapt to what the feature touches:** Every visual or technical building block (diagrams, sequence flows, tables, models, pseudo-code, alternatives, kitchen sink) is **optional**. Include only what genuinely clarifies the feature. Whenever you hesitate about whether an artifact adds value, **ask the user** before adding or skipping it.
+- **Ground in the codebase:** Before drafting `# Design` or `# Waypoint Plan`, inspect relevant repo files to match the repository's language, conventions, and real boundaries — so diagrams clearly separate existing code from changes and additions.
 
 ## Writing Style
 
 Apply these rules to the **design doc output only** (not to this skill file):
 
-- Prefer short bullet sentences over paragraphs.
-- One idea per bullet; keep lines roughly screen-width (~150 chars).
-- Use this style when proposing draft content during the interview and in the final assembled doc.
+- Prefer short, scannable bullets over paragraphs — one idea per bullet, roughly screen-width (~150 chars).
+- When a bullet starts turning into a paragraph (multiple conditions, endpoints, fields, or status codes), switch to a **table**, a **code/model snippet**, or a nested sub-list instead.
+- Never repeat in prose what a table, diagram, or code snippet already says.
+- Use the repository's actual programming language (or the relevant subproject's language in a polyglot repo) for models, signatures, and pseudo-code.
 
-## Design Docs Location
+## Design Docs Location & Output File
 
-Before writing anything, resolve where design documents live in this workspace:
+Before writing anything, resolve where design documents live in the workspace:
 
-- **Root**: `design-docs/` at the workspace root
-- **Subfolder**: e.g. `contributing/design-docs/`, `docs/design/`, or other project-specific paths
-- **Monorepo**: multiple projects may each have their own folder (e.g. `apps/web/design-docs/`, `packages/core/design-docs/`)
+- **Default (first design doc)**: `docs/design-docs/`
+- **Existing locations**: e.g. `design-docs/`, `docs/design-docs/`, `contributing/design-docs/`, `docs/design/`, or per-project folders in a monorepo (`apps/web/design-docs/`, `packages/core/design-docs/`)
 
 **How to resolve**:
 
-1. Search for existing design doc folders (directories named `design-docs`, or numbered files like `001-*.md`)
-2. If the user specifies a project or path, use that
-3. If exactly one clear location exists, use it
-4. If multiple candidates or none found, **ask the user** which folder to use before writing anything
+1. Search for existing design doc folders (directories named `design-docs`, or numbered files like `001-*.md`).
+2. If the user specifies a project or path, use that.
+3. If exactly one clear location exists, use it.
+4. If multiple candidates exist, **ask the user** which folder to use before writing anything.
+5. If none exist (first design doc), default to `docs/design-docs/`.
 
-Once resolved, use that folder for the rest of the session.
+**Output file naming**:
 
-## Output File
-
-- **Path**: the resolved design docs folder (see above)
-- **Name**: `NNN-short-kebab-title.md` — `NNN` is zero-padded (e.g. `001`, `002`)
-- **Sequence**: List files in that folder and its subfolders (e.g. `archived/`), take highest number, increment. Empty folder → start at `001`
-- **Title**: Derive short kebab-case title from the feature description (ask user first)
+- **Name**: `NNN-short-kebab-title.md` — `NNN` is zero-padded (`001`, `002`, …).
+- **Sequence**: List files in that folder and its subfolders (e.g. `archived/`), take the highest number, and increment. Empty folder → `001`.
+- **Title**: Propose a short kebab-case title derived from the feature description and confirm with the user.
 
 ## Interview Process
 
-For **each section**:
+Adapt pacing to feature complexity (lightweight sections like Goals + Non-Goals can be combined for simple features). For each section:
 
-1. Explain the section and what information is needed
-2. Ask targeted questions to gather it
-3. **Write the draft section to the design doc file immediately** — update the file on disk, not just chat
-4. Tell the user the file path and which section was updated; ask them to review/edit the file and confirm or correct before moving on
+1. Explain briefly what the section captures and ask targeted questions.
+2. **Write the draft section to the design doc file immediately** — keep the file on disk as the shared source of truth.
+3. Tell the user the file path and which section was updated; invite them to review/edit the file and confirm before moving on.
 
-If the user answers something that belongs to a later section, acknowledge it and say you'll add it when you reach that section.
+If the user shares details belonging to a later section, acknowledge them and note that you'll capture them when reaching that section.
 
-## Section Order and Prompts
+## Section Order and Guidance
 
 ### 1. Goals
 
@@ -63,12 +72,12 @@ State **why** this work matters — user pain, business outcome, or opportunity.
 
 Ask: _Who has this problem? What pain or need do they have? Why does solving it matter now?_
 
-**Write goals as outcomes and needs, not features or implementation:**
+Write goals as outcomes and needs, not features or implementation:
 
 - Good: "Users lose time hunting through a large recipe catalog when planning meals."
 - Bad: "Add a search input that filters recipes as the user types."
 
-If the user describes a solution, reframe it into the underlying need before writing the section. Save features, UX, and technical approach for Desired Behavior and Design.
+If the user describes a solution, reframe it into the underlying need before writing the section; save UX and technical approach for Desired Behavior and Design.
 
 ### 2. Non-Goals
 
@@ -76,39 +85,66 @@ Ask: _What is explicitly out of scope? What might people assume is included but 
 
 ### 3. Desired Behavior
 
-Ask: _Describe the user-visible behavior. What does the user see, click, or experience? Walk through the scenarios step by step._
+Ask: _Describe the user-visible behavior. What does the user see, click, or experience? Walk through the key scenarios._
 
-Format each behavior as a checkbox:
+Format each behavior as a checkbox (`- [ ]`). For multi-flow features, group checkboxes under `## {Area / Flow}` subheadings.
 
 ```markdown
-- [ ] User sees a search input and a list of rules below it.
-- [ ] Typing in the search input filters the visible rules by name.
+- [ ] User sees a search input and a list of recipes below it.
+- [ ] Typing in the search input filters visible recipes by title.
 ```
 
 ### 4. Design
 
-Ask: _How should this be implemented at a high level? What components, services, or data structures are involved?_
+Ground yourself in the codebase first, then ask: _How should this be implemented at a high level? What components, services, flows, or data structures are involved?_
 
-#### 4a. Diagram
+Start `# Design` with a brief high-level architectural summary (a few crisp bullets covering key responsibilities and invariants — not a prose recap of every implementation detail).
 
-Produce a Mermaid `flowchart` of key components and interactions.
+Then select **only the optional building blocks that fit what the feature touches**. If you're unsure whether a diagram, sequence flow, table, or code snippet is worth including, propose your pick and **ask the user**:
 
-**Legend**:
+| Building Block | Reach for it when… | Skip it when… |
+|---|---|---|
+| **Tables** | Feature defines multiple endpoints, pipeline stages, storage artifacts, states, or error mappings | Only 1–2 trivial items |
+| **System Context Diagram** | Feature spans multiple apps, services, queues, or external APIs | Single app / single layer |
+| **Component Flowchart(s)** | Multiple new or modified components, services, or ports interact | Pure single-function or pure data-model change |
+| **Sequence Diagram(s)** | Ordering, async/streaming, retries, caching, or cross-service handshakes matter | Straightforward synchronous CRUD |
+| **Models, Contracts & Pseudo-code** | New or substantially changed types, interfaces, ports, or non-obvious algorithms | Obvious existing signatures or tiny edits |
 
-- Square corners = Angular/React/Vue components or backend HTTP Controllers
-- Round corners (i.e. `([xyz])`) = Services
-- Arrows: `methodName({param1: Type1}): ReturnType`
-- `[input1: Type1]` = Angular/React/Vue inputs/props or backend request/event parameters
-- `(output1: Type1)` = Angular/React/Vue outputs/callbacks or backend response/events
-- Use `<br>` in labels to avoid truncation
-- Colors (blocks and arrows):
-  - Default (unstyled) = existing unchanged
-  - Orange = existing, changed
-  - Green = new
+Everything in `# Design` **stays in `# Design`** as the permanent technical reference — do not move durable contracts or models into Waypoint #1 during Waypoint Linking. Save per-slice wiring, registration, and rollout steps for `# Waypoint Plan` (Step 6) rather than duplicating them here.
 
-**Color styling** (add at the bottom of the flowchart when applicable; omit unchanged blocks and arrows):
+#### 4a. Tables (optional)
 
-```
+Prefer compact Markdown tables over long bullets whenever specs are naturally tabular — e.g.:
+
+- **API Endpoints**: `Endpoint | Auth / Guards | Purpose | Key Responses`
+- **Pipeline / Workflow Stages**: `Step | Input | Output | Owner | Skip / Retry Rule`
+- **Storage / Artifact Layout**: `Path / Table | Schema / Type | Producer | Notes`
+
+#### 4b. Diagrams — Small, Focused, and Colored (optional)
+
+Follow three strict diagram rules so diagrams remain immediately readable:
+
+1. **Keep diagrams small:** Prefer **multiple small, single-concern diagrams** over one large diagram (e.g., a 5–8 node system context diagram + separate Frontend and Backend component flowcharts, or one focused sequence diagram per non-obvious flow).
+2. **Don't clutter with unchanged code:** Omit unchanged components, services, and steps unless strictly needed to anchor where new or changed pieces connect.
+3. **Keep labels concise:** Use `<br>` to avoid truncation; avoid piling long lists of method names onto a single arrow.
+
+Use a consistent **change-highlight color legend** across both flowcharts and sequence diagrams:
+
+- **Default (unstyled)** = existing, unchanged (only when needed for context)
+- **Orange** = existing, changed (block/participant or arrow/interaction)
+- **Green** = new (block/participant or arrow/interaction)
+
+**Mermaid `flowchart` conventions**:
+
+- Square corners (`Node`) = UI components or HTTP Controllers / entrypoints
+- Stadium / round corners (`Node(["Node"])`) = Services / repositories / providers
+- Arrows: `methodName(params): ReturnType` (or concise message/verb in high-level context diagrams)
+- `[input: Type]` = UI inputs/props or request/event parameters
+- `(output: Type)` = UI outputs/callbacks or response/events
+- Use `subgraph` when grouping layers or boundaries clarifies the diagram
+- Add color styling at the bottom of the flowchart (omit unused classes and unchanged nodes/arrows):
+
+```mermaid
   classDef changed fill:#fed7aa,stroke:#ea580c,color:#000
   classDef added fill:#bbf7d0,stroke:#16a34a,color:#000
 
@@ -119,21 +155,52 @@ Produce a Mermaid `flowchart` of key components and interactions.
   linkStyle 2 stroke:#ea580c,stroke-width:2px
 ```
 
-Use 0-based arrow indices in `linkStyle` matching the declaration order of arrows in the diagram.
+`linkStyle` indices are **0-based** in the exact declaration order of arrows in that diagram — double-check them whenever you add or reorder arrows.
 
-Write the diagram to the design doc file and ask the user to review it there.
+**Mermaid `sequenceDiagram` conventions**:
 
-#### 4b. Implementation Details
+- Use one short diagram per non-obvious flow (e.g., upload deduplication, SSE streaming, retry/fallback); skip trivial CRUD.
+- Mermaid `sequenceDiagram` does **not** support `classDef` or `linkStyle` (using them breaks rendering). Apply the same orange/green legend with `rect` (for changed/new interactions) and optionally `box` (for changed/new participants):
+  - **Changed (orange):** `rgba(234, 88, 12, 0.15)`
+  - **New (green):** `rgba(22, 163, 74, 0.15)`
+  - **Unchanged:** leave unboxed
 
-Ask: _Any algorithms, edge cases, or conventions?_ Leave empty if nothing to add.
+```mermaid
+sequenceDiagram
+  participant Client
+  box rgba(234, 88, 12, 0.15) Changed
+    participant API
+  end
+  box rgba(22, 163, 74, 0.15) New
+    participant Cache
+  end
 
-Prefer a code snippet over a checkbox. Snippet a type, interface, or signature only when it does not exist yet, is non-obvious, or is substantially changed. Put non-obvious behavior in JSDoc. Omit JSDoc when the signature already says it. Skip obvious existing code and small edits.
+  Client->>API: GET /items/:id
+  rect rgba(22, 163, 74, 0.15)
+    API->>Cache: get(id)
+    Cache-->>API: miss
+  end
+  rect rgba(234, 88, 12, 0.15)
+    API->>API: load & populate cache
+  end
+  API-->>Client: 200 OK
+```
 
-Use a checkbox only when the detail cannot be expressed as a type, interface, or signature (wiring, sequencing, registration).
+#### 4c. Models, Contracts & Pseudo-code (optional)
 
-Do **not** add waypoint numbers yet — that happens after the Waypoint Plan (see Waypoint Linking below).
+Write models, interfaces/ports, signatures, and non-obvious algorithms in **the repository's language** (TypeScript, Python, Go, Java, Rust, etc.).
+
+- Snippet a type, interface, signature, or pseudo-code block only when it does not exist yet, is non-obvious, or is substantially changed. Skip obvious existing code and trivial edits.
+- Put non-obvious invariants or edge-case behavior in native doc comments (JSDoc, docstrings, etc.). Omit comments when the signature already says it.
+- **Fold verbose technical details in `<details>`:** Keep a short 1–2 line visible summary above the fold so humans can skim the architecture cleanly, then fold lengthy definitions, schemas, or step-by-step pseudo-code inside `<details>`. (Short snippets of ~5–15 lines can stay inline when immediately helpful.)
+- Always leave a **blank line** after `<summary>...</summary>` and before `</details>` so Markdown code fences render properly:
 
 ````markdown
+`CartRepository` exposes read-only cart lookup; empty carts return `[]` without side effects.
+
+<details>
+<summary>Contracts & matching pseudo-code</summary>
+
 ```ts
 /**
  * Empty cart returns `[]`, never null.
@@ -144,17 +211,14 @@ interface CartRepository {
 }
 ```
 
-- [ ] Cart reads items with `inject(CartRepository)`.
-- [ ] Register `CartRepository` in the cart feature providers.
+</details>
 ````
 
 ### 5. Testing Strategy
 
 Ask: _For each component or unit from the design, what behaviors are important to test?_
 
-Format: grouped by component (`##`), each test scenario as a `###` heading with lower-case test titles (e.g. `### displays cart items`) and plain bullet steps underneath. Do **not** add `🚧` markers or waypoint numbers yet — scenarios will be moved under their waypoint during Waypoint Linking below.
-
-**Example**:
+Stage scenarios temporarily under a top-level `# Testing Strategy` section: grouped by component (`##`), with each test scenario as a lower-case `###` heading (e.g. `### displays cart items`) and plain bullet steps underneath. Do **not** add `🚧` markers or waypoint numbers yet — scenarios move under their waypoint during Waypoint Linking.
 
 ```markdown
 ## Cart component
@@ -174,57 +238,73 @@ Propose ordered, small, focused, incremental waypoints that:
 - Are independently reviewable and mergeable
 - Keep diffs focused
 
-**Rules**:
+**Slicing rules**:
 
-- **Scaffolding Waypoint**: If many new files, put WIP scaffolding in its own waypoint
-- **Tidy-first Waypoint**: If interfaces must change, do backward-compatible changes first (optional params, deprecations)
-- **Feature Waypoints**: Each adds one slice of user-visible or testable functionality
+- **Scaffolding Waypoint**: If many new files or contracts are introduced, put WIP scaffolding in its own waypoint.
+- **Tidy-first Waypoint**: If existing interfaces must change, land backward-compatible changes first (optional params, deprecations).
+- **Feature Waypoints**: Each adds one coherent slice of user-visible or testable functionality.
 
-Include a Mermaid `flowchart` of waypoint dependencies. List each waypoint as a checkbox:
+Include a Mermaid `flowchart` of waypoint dependencies when there are 3+ waypoints or non-linear/parallel tracks (use `subgraph` for layers like Backend/Frontend when helpful; skip the graph for 1–2 simple linear waypoints). Draft the proposed list as checkboxes for user review:
 
 ```markdown
-- [ ] Waypoint #1 — Scaffold Cart component, repository interface, and test files.
+- [ ] Waypoint #1 — Scaffold Cart component, repository contract, and test files.
 - [ ] Waypoint #2 — Display cart items from repository.
 ```
 
-Write the Waypoint Plan to the design doc file and ask the user to review it there.
+Write the Waypoint Plan to disk and ask the user to review and confirm it there.
 
 ### 7. Waypoint Linking
 
 After the user confirms the Waypoint Plan:
 
-1. For each waypoint in the confirmed checkbox list, add a `## 🚧 Waypoint #N — {waypoint_title}` heading under `# Waypoint Plan` (do **not** wrap waypoints in `<details>` blocks).
-2. Under each waypoint heading, add `### Tasks` and `### Testing Strategy` subsections.
-3. Move each `Implementation Details` item into the `### Tasks` subsection of the waypoint it belongs to. Keep code snippets as code snippets — do not duplicate them as checkboxes.
-4. Move each test scenario from the top-level `# Testing Strategy` into its waypoint's `### Testing Strategy` as `#### 🚧 {test_title}` (keeping test titles lower case).
-5. Verify nothing from `Implementation Details` or the top-level `# Testing Strategy` was left unassigned.
-6. Remove the now-empty `## Implementation Details` and top-level `# Testing Strategy` sections.
-7. Remove the checkbox list from `# Waypoint Plan`; keep the dependency diagram.
+1. Under `# Waypoint Plan`, add a `## 🚧 Waypoint #N — {waypoint_title}` heading for each confirmed waypoint. **Never wrap waypoints in `<details>` blocks** — live progress must stay visible and downstream Charted Coding skills parse these headings directly.
+2. Under each waypoint heading, add `### Tasks` and `### Testing Strategy`.
+3. Under `### Tasks`, write concise `- [ ]` checkboxes describing only that waypoint's concrete scaffolding, wiring, or behavior delta. **Reference `# Design` contracts, tables, and diagrams by name instead of duplicating them.** (If a small snippet is strictly local to one waypoint and absent from `# Design`, include it here — folded in `<details>` if lengthy — without duplicating it as a checkbox.)
+4. Move every scenario from the temporary top-level `# Testing Strategy` into its waypoint's `### Testing Strategy` as `#### 🚧 {test_title}` (keeping test titles lower case and bullet steps intact).
+5. Verify no scenario from `# Testing Strategy` was left unassigned and every feature waypoint has tests covering its behavior tasks.
+6. Remove the now-empty top-level `# Testing Strategy` section and the draft waypoint checkbox list (keep the dependency diagram if present, and keep `# Design` intact).
+7. Do **not** add secondary status tables or duplicate progress counters outside `## 🚧`, `#### 🚧`, and `- [ ]` — downstream `charted-green` updates only those markers.
 
-### 8. Alternatives Considered
+### 8. Alternatives Considered (optional)
 
 Ask: _Did we consider other approaches? Why were they rejected?_
 
-### 9. Kitchen Sink
+Omit this section if no meaningful alternatives were weighed. When comparing multiple choices, prefer a concise **decision table** over bolded paragraphs:
 
-Ask: _Anything else — open questions, risks, future ideas?_ Leave empty if nothing.
+```markdown
+| Decision | Chosen | Rejected | Why |
+|---|---|---|---|
+| Search matching | Case-insensitive substring | Regex search | Simpler, predictable, no escaping edge cases |
+```
 
-## Final Step
+### 9. Kitchen Sink (optional)
 
-Ensure all sections are present in the file, apply Waypoint Linking if not done yet, and show the user the final path. The doc should already exist on disk — this step is verification and cleanup, not first-time assembly.
+Ask: _Anything else — open questions, risks, infra prerequisites, or future ideas?_
+
+Omit this section if nothing remains. Group items under short subheadings (`## Open Questions`, `## Risks`, `## Future Plans`, etc.) as needed.
+
+## Final Verification
+
+Before finishing, review the file on disk (it should already be assembled incrementally):
+
+- Waypoint Linking is complete (no leftover top-level `# Testing Strategy` or draft waypoint list; waypoints are not wrapped in `<details>`).
+- No duplication between `# Design` and `# Waypoint Plan`, and no paragraph-length bullets.
+- Every diagram is small, omits unnecessary unchanged clutter, and uses the orange/green color convention accurately (valid Mermaid syntax for flowcharts vs. sequence diagrams).
+- Verbose contracts or pseudo-code in `# Design` are folded cleanly in `<details>` with blank lines around inner code blocks, written in the repo's language.
+- Show the user the final file path.
 
 ## Template
 
-> Note: `## Implementation Details` (under `# Design`) and top-level `# Testing Strategy` are used during the interview and removed in step 7 (Waypoint Linking) once all items are moved under their respective waypoint headings.
+> Sections and building blocks marked `(optional)` are included only when they add clarity for the feature.
 
 ````markdown
 # Goals
 
-{goals}
+- {outcome_or_need_1}
 
 # Non-Goals
 
-{non_goals}
+- {out_of_scope_1}
 
 # Desired Behavior
 
@@ -233,49 +313,70 @@ Ensure all sections are present in the file, apply Waypoint Linking if not done 
 
 # Design
 
-{design}
+- {high_level_responsibility_or_invariant_1}
+- {high_level_responsibility_or_invariant_2}
 
-## Diagram
+<!-- Include only the subsections below that fit the feature -->
+
+## {API / Pipeline / Storage Table} (optional)
+
+| Column A | Column B | Column C |
+|---|---|---|
+| … | … | … |
+
+## {Scoped Diagram Title} (optional — split into multiple small diagrams when needed)
 
 ```mermaid
-{diagram}
+{colored_small_flowchart_or_sequence_diagram}
 ```
+
+## Contracts & Logic (optional — in the repo's language)
+
+{1–2 line summary of the contracts/algorithms below.}
+
+<details>
+<summary>{Descriptive label, e.g. Contracts & matching logic}</summary>
+
+```{repo_lang}
+{models_interfaces_or_pseudo_code}
+```
+
+</details>
 
 # Waypoint Plan
 
 ```mermaid
-{waypoint_dependency_diagram}
+{optional_waypoint_dependency_diagram}
 ```
 
-## 🚧 Waypoint #N — {waypoint_title}
+## 🚧 Waypoint #1 — {waypoint_title}
 
 ### Tasks
 
-```ts
-/**
- * Empty cart returns `[]`, never null.
- */
-interface CartRepository {
-  getItems(): CartItem[];
-}
-```
-
-- [ ] {task_that_cannot_be_a_snippet}
+- [ ] {concise_wiring_or_behavior_task_referencing_Design}
 
 ### Testing Strategy
 
-#### 🚧 {test_title}
+#### 🚧 {lower_case_test_title}
 
 - {step_1}
 - {step_2}
 
 # Alternatives Considered
 
-{alternatives}
+| Decision | Chosen | Rejected | Why |
+|---|---|---|---|
+| {decision} | {chosen} | {rejected} | {rationale} |
 
 # Kitchen Sink
 
-{kitchen_sink}
+## Open Questions
+
+- {question}
+
+## Future Plans
+
+- {future_idea}
 ````
 
 ## Additional Resources
