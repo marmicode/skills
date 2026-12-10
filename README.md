@@ -6,6 +6,7 @@ A collection of AI agent skills to fix trust issues.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | [Charted Coding](#charted-coding)     | A workflow that turns feature ideas into production code through incremental steps — design, review, scaffold, red, green. |
 | [`angular-testing`](#angular-testing) | Writes, fixes and reviews Angular tests following the Pragmatic Angular Testing approach.                                  |
+| [`pr-compass`](#pr-compass)           | Analyzes PR commits one by one and updates the PR description with Review Focus Highlights and a Commit Analysis table.    |
 
 ## Installation
 
@@ -33,6 +34,18 @@ Writes, fixes and reviews Angular tests following the **Pragmatic Angular Testin
 It targets **Vitest** (Browser Mode preferred, jsdom and happy-dom supported) and also applies to Jest, Jasmine/Karma and Angular Testing Library projects — including migrating them to Vitest. It is not meant for Playwright or Cypress end-to-end tests.
 
 It plays well with the Charted Coding workflow: `charted-red` and `charted-green` drive the red/green cycle while `angular-testing` shapes the content of the tests.
+
+## PR Compass
+
+> Skill: `pr-compass`
+
+Analyzes every commit of a GitHub pull request one by one and updates the PR description with a structured review guide:
+
+- **Review Focus Highlights**: surfaces the highest-risk behavioral changes, mixed-intent commits, and safe-to-skim mechanical commits so reviewers focus where it matters most.
+- **Commit Analysis table**: lists every commit in chronological order with a direct link to its GitHub PR commit diff, touched **Layers** (`ui`, `infra`, `core`, `test`, plus fallback `docs`, `config`, `ci`), **Change Type** (`structural` / `behavioral`), **Risk** (`low` / `medium` / `high`), and a concise **Rationale**.
+- **Idempotent PR updates**: preserves existing author-written PR context and replaces only the `pr-compass` section on re-runs.
+
+It pairs naturally with Charted Coding's single-intent commits, giving reviewers an instant map of structure, tests, and behavior across a PR.
 
 ## Charted Coding
 
