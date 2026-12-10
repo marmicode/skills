@@ -6,6 +6,7 @@ description: Analyzes every commit of a GitHub pull request one by one and updat
 # Context
 
 - `pr`: `$ARGUMENTS[0]` (optional PR number, URL, or branch name; defaults to the current branch's open PR)
+- `full`: `true` if `--full` (or an explicit request to re-analyze all commits) is provided, otherwise `false` (incremental by default when a table already exists)
 
 # Goal
 
@@ -24,9 +25,21 @@ gh pr view [pr] --json number,url,baseRefName,headRefName,body,commits
 - If no PR exists for the current branch (or `gh` is not authenticated), stop and report the error — never create a PR silently.
 - Record `number`, `url` (`https://github.com/<owner>/<repo>/pull/<number>`), `body`, and the ordered list of `commits` (GitHub returns them oldest-first).
 
-## 2. Inspect commits one by one
+## 2. Diff against any existing Commit Analysis table
 
-Iterate through every commit in the PR **oldest-first** and inspect each commit's own diff individually:
+Inspect `body` for an existing `## Commit Analysis` table (inside `<!-- pr-compass:start -->` / `<!-- pr-compass:end -->` or standalone):
+
+- **If a table already exists and `full` is `false` (default incremental mode)**:
+  - Extract the commit SHA from each existing row's link (`<pr-url>/commits/<full-sha>`).
+  - **Preserve existing rows as-is** for commits whose SHA is still in the PR — do not re-inspect their diffs.
+  - **Drop stale rows** whose SHA is no longer in the PR (e.g. commits rewritten by rebase, amend, or squash).
+  - **Queue only new commits** whose SHA is not yet in the table.
+  - **Early exit**: if no commits were added, removed, or reordered, inform the user that the PR compass is already up to date and stop without editing the PR.
+- **If no table exists yet (or `full` is `true`)**: queue every commit in the PR.
+
+## 3. Inspect queued commits one by one
+
+Iterate through each queued commit **oldest-first** and inspect its own diff individually:
 
 - When the commit is present in local git: run `git show --stat <sha>` and `git show <sha>`.
 - When the commit is not local (e.g. another branch/fork): inspect it via `gh api repos/{owner}/{repo}/commits/<sha>`.
@@ -34,18 +47,21 @@ Iterate through every commit in the PR **oldest-first** and inspect each commit'
 
 Do not shortcut by reading only the squashed PR diff (`gh pr diff`) — a commit's true change type and risk only show up in its own diff (for example, a later commit may alter code added earlier, or a `refactor:` commit may quietly change behavior).
 
-## 3. Classify each commit
+## 4. Classify each queued commit
 
-Apply the [Criteria](#criteria) below to determine each commit's **Layers**, **Change Type**, **Risk**, and a crisp one-sentence **Rationale** explaining *what* changed and *why* it carries that classification (do not just paraphrase the commit message).
+First, align on the layer vocabulary — reuse the layer names already present in any preserved table rows, and check the repository's folder naming conventions (e.g. `feature`, `ui`, `data-access`, `domain`, `util`, `api`) or Nx project tags (`project.json` / `package.json` `nx.tags` such as `type:*` or `layer:*`) so layer names match how the team already talks about the codebase.
 
-## 4. Build the PR compass section
+Then apply the [Criteria](#criteria) below to determine each queued commit's **Layers**, **Change Type**, **Risk** (plus any applicable optional review flags), and a crisp one-sentence **Rationale** explaining *what* changed and *why* it carries that classification (do not just paraphrase the commit message). Keep layer names consistent across all rows of the table.
+
+## 5. Build the PR compass section
 
 Assemble the markdown block using the [Output Format](#output-format) below:
 
-- Put `## Review Focus Highlights` directly above `## Commit Analysis`.
-- Wrap the entire generated section in HTML markers (`<!-- pr-compass:start -->` and `<!-- pr-compass:end -->`) so re-runs can replace it cleanly without touching author-written PR context.
+- Merge preserved rows and newly analyzed rows in chronological (oldest-first) order matching the PR's current `commits` list.
+- Write or refresh `## Review Focus Highlights` directly above `## Commit Analysis` using the full combined table (no need to re-read preserved commits' diffs).
+- Wrap the entire generated section in HTML markers (`<!-- pr-compass:start -->` and `<!-- pr-compass:end -->`) so future runs can update it cleanly without touching author-written PR context.
 
-## 5. Update the PR description idempotently
+## 6. Update the PR description idempotently
 
 Preserve everything the PR author wrote outside the markers:
 
@@ -61,20 +77,33 @@ gh pr edit <number> --body-file - <<'EOF'
 EOF
 ```
 
-## 6. Report summary
+## 7. Report summary
 
 Reply concisely with:
 - The PR URL updated
-- Total commits analyzed and risk breakdown (e.g. `1 high, 2 medium, 3 low`)
+- Commits analyzed vs. reused (e.g. `2 new commits analyzed, 4 preserved, 1 stale removed`) and overall risk breakdown (e.g. `1 high, 2 medium, 3 low`)
 - Any notable flags surfaced in Review Focus Highlights
 
 # Criteria
 
 | Criterion   | Values                                                                  | How to judge                                                                                                                                                                                                                                   |
 | ----------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Layers      | Core: `ui`, `infra`, `core`, `test`<br>Fallback: `docs`, `config`, `ci` | One or more (comma-separated), based on files actually changed: `ui` = purely presentational components, templates, styles; `infra` = adapters, HTTP/DB/external I/O, wiring, framework glue; `core` = domain models, state, business logic; `test` = tests and test helpers. Use `docs`, `config`, or `ci` only for files outside the four core layers (documentation, build/lint/package config, CI workflows). |
+| Layers      | Repo-specific (e.g. `ui`, `infra`, `core`, `test`, `docs`, `config`, `ci`) | One or more (comma-separated), based on files actually changed. These values are **examples, not a fixed list** — adapt to the repository's architecture by inferring layers from folder naming conventions (e.g. `feature`, `data-access`, `shell`, `util`, `api`, `domain`) or Nx project tags (e.g. `type:ui`, `type:feature`, `type:data-access` → `ui`, `feature`, `data-access`). When no explicit convention exists, fall back to common names such as `ui` (presentational components/templates/styles), `infra` (adapters, HTTP/DB/external I/O, wiring), `core` (domain models, state, business logic), `test` (tests and test helpers), and `docs` / `config` / `ci`. |
 | Change Type | `structural` / `behavioral`                                             | One or both: `structural` = no production behavior introduced or altered (refactoring, renames, formatting, WIP scaffolding/boilerplate, test-only changes, docs); `behavioral` = introduces or alters production runtime behavior.             |
-| Risk        | `🟢 low` / `🟡 medium` / `🔴 high`                                      | Exactly one, based on blast radius, subtlety, and regression likelihood: `🟢 low` = mechanical, isolated, tests, docs, or WIP scaffolding; `🟡 medium` = localized behavioral change or non-trivial refactor; `🔴 high` = core logic, security/auth, data integrity, public API/contract changes, concurrency, or wide blast radius. |
+| Risk        | `🟢 low` / `🟡 medium` / `🔴 high` (+ optional flags)                   | Exactly one risk level, based on blast radius, subtlety, and regression likelihood: `🟢 low` = mechanical, isolated, tests, docs, or WIP scaffolding; `🟡 medium` = localized behavioral change or non-trivial refactor; `🔴 high` = core logic, security/auth, data integrity, public API/contract changes, concurrency, or wide blast radius. Append optional review flags inline with `·` only when they apply (e.g. 🟢 low · `public-api`). |
+
+## Optional Review Flags
+
+Attach these sparse flags inline in the **Risk** column (e.g. 🟢 low · `flag` or 🟡 medium · `flag1`, `flag2`) **only when true** — omit them when none apply so they stay high-signal:
+
+| Flag           | When to apply                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `public-api`   | Touches exported symbols/types, component inputs/outputs, HTTP/GraphQL/event contracts, or CLI/config APIs.   |
+| `breaking`     | Introduces an incompatible change to an existing public contract, schema, or consumer-facing behavior.        |
+| `migration`    | Modifies database/storage schemas, persisted formats, or data migrations that are hard to roll back.          |
+| `security`     | Touches authentication, authorization, input sanitization, cryptography, secrets, or trust boundaries.        |
+| `deps`         | Adds, removes, or upgrades dependencies (especially major bumps or transitive runtime changes).               |
+| `mixed-intent` | Mixes `structural` and `behavioral` changes in the same commit (or diff contradicts a `refactor:` message).   |
 
 # Output Format
 
@@ -84,15 +113,16 @@ Use this exact structure inside the markers:
 <!-- pr-compass:start -->
 ## Review Focus Highlights
 
-- **<Focus area or commit link>** — <Why it deserves close attention and what specifically to verify (invariants, edge cases, contracts, error handling).>
-- **<Surprises / mixed commits (if any)>** — <Flag commits whose diff contradicts their message (e.g. a `refactor:` that alters behavior) or that mix structural and behavioral changes.>
+- **Public API / contracts (if any)** — <Call out commits flagged `public-api` or `breaking` so reviewers check exported naming, types, and compatibility first.>
+- **<Highest-risk / flagged focus area>** — <Why commits with `🔴 high` risk or `migration` / `security` flags deserve close attention and what specifically to verify (invariants, edge cases, rollback safety, error handling).>
+- **<Mixed-intent / surprises (if any)>** — <Flag commits marked `mixed-intent` or whose diff contradicts their message (e.g. a `refactor:` that alters behavior).>
 - **Safe to skim** — <Group purely mechanical, scaffolding, docs, or test-only commits so reviewers know where they can move quickly.>
 
 ## Commit Analysis
 
 | Commit | Layers | Change Type | Risk | Rationale |
 | --- | --- | --- | --- | --- |
-| [<commit subject>](<pr-url>/commits/<full-sha>) | `core`, `test` | `behavioral` | 🟡 medium | <Concise 1-sentence justification of what changed and why it has this type and risk.> |
+| [<commit subject>](<pr-url>/commits/<full-sha>) | `core`, `test` | `behavioral` | 🟡 medium · `public-api` | <Concise 1-sentence justification of what changed and why it has this type, risk, and flag.> |
 <!-- pr-compass:end -->
 ```
 
@@ -102,25 +132,27 @@ Use this exact structure inside the markers:
 <!-- pr-compass:start -->
 ## Review Focus Highlights
 
+- **Public API ([feat: scaffold discount calculator](https://github.com/acme/shop/pull/42/commits/1a2b3c4...))** — Introduces exported `DiscountCalculator` signature; verify method names and input types before digging into implementation details.
 - **Core pricing logic ([feat: apply tiered discount rules](https://github.com/acme/shop/pull/42/commits/8f12c3a...))** — Verify rounding boundaries at tier thresholds and confirm zero-quantity carts cannot produce negative totals.
 - **Mixed intent ([refactor: simplify checkout adapter](https://github.com/acme/shop/pull/42/commits/4b91e0d...))** — Labeled as a refactor, but changes timeout retry behavior from 3 attempts to 1; review retry semantics carefully.
-- **Safe to skim** — Scaffolding (`1a2b3c4`), test-only specs (`5d6e7f8`), and docs update (`9a0b1c2`) do not alter production behavior.
+- **Safe to skim** — Test-only specs (`5d6e7f8`) and docs update (`9a0b1c2`) do not alter production behavior.
 
 ## Commit Analysis
 
 | Commit | Layers | Change Type | Risk | Rationale |
 | --- | --- | --- | --- | --- |
-| [feat: scaffold discount calculator](https://github.com/acme/shop/pull/42/commits/1a2b3c4...) | `core`, `test` | `structural` | 🟢 low | Adds WIP stubs and `it.todo` tests without changing production behavior. |
+| [feat: scaffold discount calculator](https://github.com/acme/shop/pull/42/commits/1a2b3c4...) | `core`, `test` | `structural` | 🟢 low · `public-api` | Exports `DiscountCalculator` WIP stubs and `it.todo` tests without changing production behavior. |
 | [test: specify tiered discount scenarios](https://github.com/acme/shop/pull/42/commits/5d6e7f8...) | `test` | `structural` | 🟢 low | Adds unit test cases only; production code is untouched. |
 | [feat: apply tiered discount rules](https://github.com/acme/shop/pull/42/commits/8f12c3a...) | `core`, `test` | `behavioral` | 🔴 high | Implements pricing calculation and activates tests; errors directly impact order totals. |
-| [refactor: simplify checkout adapter](https://github.com/acme/shop/pull/42/commits/4b91e0d...) | `infra` | `structural`, `behavioral` | 🟡 medium | Restructures HTTP adapter and reduces retry count from 3 to 1 on transient failures. |
+| [refactor: simplify checkout adapter](https://github.com/acme/shop/pull/42/commits/4b91e0d...) | `infra` | `structural`, `behavioral` | 🟡 medium · `mixed-intent` | Restructures HTTP adapter and reduces retry count from 3 to 1 on transient failures. |
 | [docs: document discount tiers](https://github.com/acme/shop/pull/42/commits/9a0b1c2...) | `docs` | `structural` | 🟢 low | Updates README documentation only. |
 <!-- pr-compass:end -->
 ```
 
 # Rules
 
-- **Judge the diff, not the commit message**: A `refactor:` or `chore:` commit that changes runtime behavior is `behavioral` (or `structural`, `behavioral`) and should be called out in Review Focus Highlights.
+- **Judge the diff, not the commit message**: A `refactor:` or `chore:` commit that changes runtime behavior is `behavioral` (or `structural`, `behavioral` with `mixed-intent`) and should be called out in Review Focus Highlights.
+- **Auto-surface high-signal flags**: Whenever any commit carries `public-api`, `breaking`, `migration`, `security`, or `mixed-intent`, surface it in **Review Focus Highlights** with what specifically to verify (e.g. contract shape and naming for `public-api`, rollback safety for `migration`).
 - **Test-only commits**: Assign `test` and `structural` (production behavior is untouched).
 - **Link to the PR commit diff**: Always link each commit subject to `<pr-url>/commits/<full-sha>` so reviewers stay inside GitHub's PR review view. Escape `|`, `[`, and `]` inside commit subjects so links and table cells stay valid.
 - **Keep Review Focus Highlights selective**: Aim for 3–6 high-signal bullets. Highlighting every commit defeats the purpose of helping reviewers focus.
