@@ -20,7 +20,7 @@ Keep these principles in mind across every section:
   - `# Goals` / `# Non-Goals` → why this matters and scope boundaries
   - `# Desired Behavior` → user-visible outcomes
   - `# Design` → durable architecture, contracts, data models, APIs, flows, and algorithms
-  - `# Waypoint Plan` → delivery order, per-slice wiring/behavior tasks, and test scenarios (referencing `# Design`, never restating it)
+  - `# Waypoint Plan` → parallelizable, reviewable delivery slices, per-slice wiring/behavior tasks, and test scenarios (referencing `# Design`, never restating it)
 - **Adapt to what the feature touches:** Every visual or technical building block (diagrams, sequence flows, tables, models, pseudo-code, alternatives, kitchen sink) is **optional**. Include only what genuinely clarifies the feature. Whenever you hesitate about whether an artifact adds value, **ask the user** before adding or skipping it.
 - **Ground in the codebase:** Before drafting `# Design` or `# Waypoint Plan`, inspect relevant repo files to match the repository's language, conventions, and real boundaries — so diagrams clearly separate existing code from changes and additions.
 
@@ -232,26 +232,38 @@ Stage scenarios temporarily under a top-level `# Testing Strategy` section: grou
 
 ### 6. Waypoint Plan
 
-Propose ordered, small, focused, incremental waypoints that:
+Propose incremental waypoints that:
 
 - Never break existing behavior
-- Are independently reviewable and mergeable
-- Keep diffs focused
+- **Maximize safe parallelization** so independent tracks can be built and reviewed concurrently (by teammates or parallel agents)
+- **Hit the right granularity**: few enough waypoints to avoid PR churn, yet small and cohesive enough that each diff is effortless to review and merge independently
 
-**Slicing rules**:
+**Parallelization rules**:
 
-- **Scaffolding Waypoint**: If many new files or contracts are introduced, put WIP scaffolding in its own waypoint.
-- **Tidy-first Waypoint**: If existing interfaces must change, land backward-compatible changes first (optional params, deprecations).
-- **Feature Waypoints**: Each adds one coherent slice of user-visible or testable functionality.
+- **Design a wide, shallow DAG (fan-out → converge):** Prefer parallel tracks branching from a thin foundation over long serial chains; converge tracks in a short integration waypoint only when they must be wired together.
+- **Front-load shared unlockers:** Put shared contracts, DTOs/OpenAPI specs, port interfaces, shared fakes/test harnesses, and route/DI shells into the foundation waypoint so downstream tracks (e.g., Backend, Frontend, independent adapters) can start immediately without waiting on each other.
+- **Add only true code dependencies:** Draw `A --> B` only when `B` needs `A`'s implementation or edits the same code. Never chain waypoints just because they execute sequentially at runtime (e.g., pipeline stages or UI flows communicating through contracts/artifacts already defined in the foundation).
+- **Minimize file contention across parallel tracks:** Scope parallel waypoints to disjoint modules, adapters, or components so concurrent branches merge cleanly without conflicts.
 
-Include a Mermaid `flowchart` of waypoint dependencies when there are 3+ waypoints or non-linear/parallel tracks (use `subgraph` for layers like Backend/Frontend when helpful; skip the graph for 1–2 simple linear waypoints). Draft the proposed list as checkboxes for user review:
+**Granularity & slicing rules**:
+
+- **Aim for reviewable PR-sized slices:** Roughly **1–3 waypoints** for small features, **3–6** for medium features, and **5–8** for large multi-layer features — go higher only when the feature spans genuinely independent subsystems.
+- **Merge micro-waypoints:** Combine tightly coupled work that is trivial alone, edits the same files, or is clearer reviewed together (e.g., a small provider + its thin step wrapper, or a page view + its local filter bar). Avoid single-helper or boilerplate-only splits that multiply review overhead.
+- **Split overloaded waypoints:** Split when a waypoint mixes distinct reading modes (e.g., infra plumbing + complex domain logic + UI), bundles independent capabilities that could run in parallel, or outgrows a single focused review pass.
+- **Waypoint roles:**
+  - **Foundation / Scaffolding Waypoint:** Land new modules, contracts, DTOs, ports, and shared fakes first when multiple tracks depend on them (skip for small 1–3 waypoint features).
+  - **Tidy-first Waypoint:** Land backward-compatible changes to existing interfaces first (optional params, deprecations).
+  - **Parallel Feature / Capability Waypoints:** Each delivers one coherent, self-contained slice (an adapter, pipeline stage, endpoint group, or UI flow) testable in isolation via contracts and fakes.
+  - **Integration / Rollout Waypoint (optional):** Converges parallel tracks (e.g., orchestrator wiring, cross-layer hookup, or menu/feature-flag rollout).
+
+Include a Mermaid `flowchart` of waypoint dependencies when there are 3+ waypoints or parallel tracks (use `subgraph` for layers/tracks like Backend/Frontend when helpful; skip the graph for 1–2 simple linear waypoints). Draft the proposed list as checkboxes for user review, briefly noting which tracks can run in parallel:
 
 ```markdown
 - [ ] Waypoint #1 — Scaffold Cart component, repository contract, and test files.
 - [ ] Waypoint #2 — Display cart items from repository.
 ```
 
-Write the Waypoint Plan to disk and ask the user to review and confirm it there.
+Write the Waypoint Plan to disk and ask the user to review and confirm both the granularity and parallelization there.
 
 ### 7. Waypoint Linking
 
@@ -288,6 +300,7 @@ Omit this section if nothing remains. Group items under short subheadings (`## O
 Before finishing, review the file on disk (it should already be assembled incrementally):
 
 - Waypoint Linking is complete (no leftover top-level `# Testing Strategy` or draft waypoint list; waypoints are not wrapped in `<details>`).
+- Waypoint Plan maximizes safe parallelization (no artificial serial chains; shared contracts/fakes front-loaded) with balanced, PR-reviewable granularity.
 - No duplication between `# Design` and `# Waypoint Plan`, and no paragraph-length bullets.
 - Every diagram is small, omits unnecessary unchanged clutter, and uses the orange/green color convention accurately (valid Mermaid syntax for flowcharts vs. sequence diagrams).
 - Verbose contracts or pseudo-code in `# Design` are folded cleanly in `<details>` with blank lines around inner code blocks, written in the repo's language.
