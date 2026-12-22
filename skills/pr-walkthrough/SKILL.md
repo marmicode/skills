@@ -1,13 +1,15 @@
 ---
 name: pr-walkthrough
-description: Generates a standalone, zero-dependency interactive single-file HTML walkthrough of a GitHub pull request (sequence/flow diagram with Before/After toggle, color-coded changes, hover micro-diffs, clickable SHA-256 GitHub diff anchors, step-by-step walkthrough mode, and test coverage strip) and publishes it directly to the PR's Artifacts tab via github/gh-pr-artifact. Use whenever the user asks for a PR walkthrough, visual PR explanation, interactive PR diagram, sequence diagram of a PR, HTML walkthrough for a pull request, or publishing a walkthrough to a PR's Artifacts tab (even if they don't mention gh-pr-artifact by name). Do not use when the user only wants a markdown commit table edited into the PR description (use pr-compass for that).
+description: Generates a standalone, zero-dependency interactive single-file HTML walkthrough of a GitHub pull request (sequence/flow diagram with Before/After toggle, color-coded changes, hover micro-diffs, click-to-pin copyable inspector, SHA-256 GitHub diff links, step-by-step walkthrough mode, and test coverage strip) and publishes it directly to the PR's Artifacts tab via github/gh-pr-artifact. Use whenever the user asks for a PR walkthrough, visual PR explanation, interactive PR diagram, sequence diagram of a PR, HTML walkthrough for a pull request, or publishing a walkthrough to a PR's Artifacts tab (even if they don't mention gh-pr-artifact by name). Do not use when the user only wants a markdown commit table edited into the PR description (use pr-compass for that).
 ---
 
 # PR Walkthrough
 
 Turn a GitHub pull request into a standalone, zero-dependency interactive HTML walkthrough and publish it directly to the PR's **Artifacts** tab via `github/gh-pr-artifact`.
 
-Why zero-dependency inline SVG + vanilla CSS/JS? GitHub renders `.html` PR artifacts inside a sandboxed `embedded_html` iframe where external CDNs may fail or break offline, and every clickable link needs `target="_blank" rel="noopener"` so jumping to a diff opens cleanly outside the iframe.
+Why zero-dependency inline SVG + vanilla CSS/JS? GitHub renders `.html` PR artifacts inside a strict sandboxed `embedded_html` iframe where:
+- External CDNs and runtime dependencies may fail or break offline.
+- **Normal left-click link navigation is blocked** (`<a target="_blank">` and `window.open()` silently fail inside GitHub's sandbox). Design the interaction around **click-to-pin + copyable code/URLs** while keeping real `<a href="...">` tags so **right-click → "Open Link in New Tab"** (which bypasses the iframe sandbox via the browser's native context menu) works directly on every item.
 
 ## Arguments
 
@@ -34,7 +36,7 @@ gh pr diff [pr]
      - **Orange** (`changed`): modified or renamed code, events, or contracts
      - **Neutral** (`neutral`): unchanged context steps that make the flow legible
   3. **Before flow**: Whenever the PR fixes a bug, closes a UX gap, or alters existing behavior, map the previous flow too — highlighting the broken/missing step in **Red** (`bug`) and contrasting the old gap against the new behavior with shaded callout bands. (For pure net-new features with no prior flow, either show the baseline without the feature or omit the Before view and hide the toggle.)
-  4. **Exact diff line numbers**: Read unified diff hunk headers (`@@ -oldStart,oldCount +newStart,newCount @@`) so every clickable step and test card lands on the exact hunk:
+  4. **Exact diff line numbers**: Read unified diff hunk headers (`@@ -oldStart,oldCount +newStart,newCount @@`) so every step and test card links to the exact hunk:
      - Added/modified lines in the PR diff → right-side anchor `R<line>`
      - Deleted lines referenced in *Before* mode → left-side anchor `L<line>`
      - Untouched context files **not** in `gh pr diff` → commit blob link `https://github.com/<OWNER>/<REPO>/blob/<HEAD_SHA>/<relativePath>#L<line>` instead of a dead `#diff-` anchor
@@ -62,17 +64,21 @@ Whether built via a cached generator or directly, the standalone `.html` file mu
 1. **Zero external dependencies**:
    - Inline `<style>`, inline `<svg>`, and vanilla `<script>` only — no external `<script src=...>`, `<link rel="stylesheet" href="http...">`, `@import url(http...)`, or web fonts (use system sans + monospace font stacks).
 
-2. **Exact GitHub PR diff links on click**:
+2. **Exact GitHub PR diff links & sandbox-safe navigation DX**:
    - Compute deterministic SHA-256 hashes at generation time using Node's built-in `crypto.createHash('sha256')` on the **exact repo-relative path** from `gh pr diff` (no leading `./` or `/`):
      ```bash
      node -e 'const c=require("crypto"); console.log(c.createHash("sha256").update(process.argv[1]).digest("hex"))' "<relativePath>"
      ```
    - Anchor format: `https://github.com/<OWNER>/<REPO>/pull/<PR>/files#diff-<sha256(relativePath)>R<line>` (or `L<line>` for deleted lines in Before mode).
-   - Every link (diagram steps, walkthrough bar button, PR badge, and test cards) opens with `target="_blank" rel="noopener"`.
+   - **GitHub iframe link constraint**: Because GitHub's `embedded_html` iframe blocks normal left-click navigation (`<a target="_blank">` and `window.open()`), do **not** make left-clicking a step or test card attempt `window.open()`, and do **not** label the UI `"Click to open GitHub diff"`. Instead:
+     - Wrap every SVG step, test card, PR badge, and pinned diff link in a real `<a href="..." target="_blank" rel="noopener">` element so **right-clicking the item itself → "Open Link in New Tab" / "Copy Link Address"** works via the browser's native context menu.
+     - Intercept left-clicks on diagram steps and test cards (`e.preventDefault()`) to **pin** that item in the interactive detail panel instead.
+     - Surface an upfront hint above the diagram setting the exact expectation:
+       `Hover to preview · Click to pin & copy · Right-click any step → "Open Link in New Tab" for GitHub diff`
 
 3. **Layout, theme, and color coding**:
    - Clean dark-slate UI (`#0b1020` canvas with subtle top radial glow, `#12192c` surface cards, `#19233c` elevated controls, `#263354` borders, `#e6edf8` text, `#93a4c3` muted labels).
-   - Header showing a clickable PR badge (`PR #<N> ↗`), `OWNER/REPO`, `headRef → baseRef`, PR title, and a concise 1–2 sentence before→after summary.
+   - Header showing a PR badge (`PR #<N> ↗`, real `<a>` tag for right-click), `OWNER/REPO`, `headRef → baseRef`, PR title, and a concise 1–2 sentence before→after summary.
    - Responsive inline SVG sequence diagram with dynamically spaced actors/steps (`viewBox` computed from actor and step count), clamped label pills, self-loops that flip leftward on the rightmost actor so nothing clips, and optional dashed callout bands highlighting key behavioral windows.
    - Consistent color semantics:
      - **Green** (`#22c55e`): new code / new behavior
@@ -80,17 +86,21 @@ Whether built via a cached generator or directly, the standalone `.html` file mu
      - **Neutral** (`#7c8fb0`): unchanged context
      - **Red** (`#f43f5e`, *Before* mode): old bug / UX gap (show in legend only when present)
 
-4. **Hover popovers** on every diagram step and test card:
-   - Displays: symbol + status badge, repo-relative file path + line range, a 3–6 line pseudo-code or inline `-`/`+` color-coded micro-diff snippet, and a 1-line **why** note explaining intent/impact (not just restating the symbol name).
-   - Viewport-clamped positioning so popovers never overflow screen edges.
+4. **Hover popovers & click-to-pin interactive inspector**:
+   - **Hovering** any diagram step or test card shows a lightweight floating preview popover (`pointer-events: none`, viewport-clamped) with: symbol + status badge, repo-relative file path + line range, a 3–6 line pseudo-code or inline `-`/`+` color-coded micro-diff snippet, a 1-line **why** note explaining intent/impact (not just restating the symbol name), and a subtle footer hint (`Click to pin & copy · Right-click → Open Link in New Tab`).
+   - **Left-clicking** any diagram step or test card **pins** it into an interactive docked detail panel below the diagram (with a close `×` button and `Esc` to dismiss) where all text is selectable (`user-select: text`) and includes:
+     - **Copy Code** button on the micro-diff block
+     - **Copy `file:line`** chip (e.g. `slice.ts:36`) for fast IDE / GitHub file-finder jumps
+     - **Copy Diff URL** button + a real `<a href="..." target="_blank" rel="noopener">` link with a subtle `(right-click → Open in New Tab)` hint
+   - Implement copy helpers with `navigator.clipboard.writeText(...)` plus a hidden `<textarea>` + `document.execCommand('copy')` fallback (and brief `"Copied ✓"` confirmation) in case the iframe restricts the async Clipboard API.
 
 5. **Built-in interactive controls & keyboard shortcuts**:
    - **After / Before** segmented toggle (`B` shortcut; hidden cleanly when no Before flow exists).
    - **Changes only** toggle button (dims neutral steps to spotlight what changed).
-   - **Walkthrough mode** (`←` / `→` step-by-step navigation, `Esc` to reset; ignore key presses with `Cmd`/`Ctrl`/`Alt` or inside editable inputs) with a pinned summary bar showing step counter, badge, symbol, file, 1-line why, micro-diff preview, and a direct `"Open in GitHub diff ↗"` button. Clicking a diagram step focuses it in walkthrough mode and opens the GitHub diff directly in normal mode.
+   - **Walkthrough mode** (`←` / `→` step-by-step navigation, `Esc` to reset; ignore key presses with `Cmd`/`Ctrl`/`Alt` or inside editable inputs) unified with the pinned interactive detail panel (showing step counter `Step i / N`, badge, symbol, `file:line`, 1-line why, selectable micro-diff, copy buttons, and right-clickable GitHub diff link).
 
 6. **Test coverage strip** at the bottom:
-   - Responsive grid of clickable, hoverable cards for added (`New`, green left border) and updated (`Updated`, orange left border) specs and test helpers.
+   - Responsive grid of `<a href="...">` cards for added (`New`, green left border) and updated (`Updated`, orange left border) specs and test helpers: hover previews in the popover, left-click pins the card in the copyable detail panel (`e.preventDefault()`), right-click opens the test diff in a new tab.
    - When no test files were changed in the PR, render a clean muted note instead of a broken/empty grid.
 
 7. **Safety & verification before publishing**:
