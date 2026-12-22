@@ -6,7 +6,7 @@ A collection of AI agent skills to fix trust issues.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | [Charted Coding](#charted-coding)     | A workflow that turns feature ideas into production code through incremental steps — design, review, scaffold, red, green. |
 | [`angular-testing`](#angular-testing) | Writes, fixes and reviews Angular tests following the Pragmatic Angular Testing approach.                                  |
-| [`pr-compass`](#pr-compass)           | Analyzes PR commits one by one and updates the PR description with Review Focus Highlights and a Commit Analysis table.    |
+| [`pr-compass`](#pr-compass)           | Analyzes PR commits one by one and updates the PR description with a Commit Analysis table.                                |
 | [`apply-tidy-ups`](#apply-tidy-ups)   | Applies `// TIDYUP` deferred-cleanup markers on a branch and captures reusable conventions into `workspace-conventions`.   |
 
 ## Installation
@@ -40,11 +40,10 @@ It plays well with the Charted Coding workflow: `charted-red` and `charted-green
 
 > Skill: `pr-compass`
 
-Analyzes every commit of a GitHub pull request one by one and updates the PR description with a structured review guide:
+Analyzes every commit of a GitHub pull request and updates the PR description with a structured commit map:
 
-- **Review Focus Highlights**: surfaces the highest-risk behavioral changes, flagged contracts/risks (`public-api`, `breaking`, `migration`, `security`, `mixed-intent`, `needle`, `complex`), and safe-to-skim mechanical commits so reviewers focus where it matters most.
-- **Commit Analysis table**: lists every commit in chronological order with a direct link to its GitHub PR commit diff, touched **Layers** (inferred from the repo's folder naming conventions or Nx project tags, falling back to common layers like `ui`, `infra`, `core`, `test`, `docs`, `config`, `ci`), **Change Type** (`structural` / `behavioral`), **Risk** (`low` / `medium` / `high`, plus optional sparse flags like `public-api`, `breaking`, `migration`, `security`, `deps`, `mixed-intent`, `needle`, `complex`), and a concise **Rationale**.
-- **Incremental & idempotent PR updates**: preserves existing author-written PR context, reuses already-analyzed rows by commit SHA on re-runs (inspecting only new or rewritten commits, unless `--full` is passed), and refreshes **Review Focus Highlights** across the updated table.
+- **Commit Analysis table**: lists every commit in chronological order with a direct link to its GitHub PR commit diff, touched **Layers** (inferred from the repo's folder naming conventions or Nx project tags, falling back to common layers like `ui`, `infra`, `core`, `test`, `docs`, `config`, `ci`), **Change Type** (`structural` / `behavioral`), **Risk** (`low` / `medium` / `high`, plus optional sparse flags like `public-api`, `breaking`, `migration`, `security`, `deps`, `mixed-intent`, `needle`, `complex`), and a concise **Rationale** that calls out the specific detail behind any high-signal flag.
+- **Incremental & idempotent PR updates**: preserves existing author-written PR context and reuses already-analyzed rows by commit SHA on re-runs (inspecting only new or rewritten commits, unless `--full` is passed).
 
 It pairs naturally with Charted Coding's single-intent commits, giving reviewers an instant map of structure, tests, and behavior across a PR.
 

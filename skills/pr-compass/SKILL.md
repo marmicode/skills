@@ -1,6 +1,6 @@
 ---
 name: pr-compass
-description: Analyzes every commit of a GitHub pull request and updates the PR description with Review Focus Highlights and a Commit Analysis table (linked GitHub commit diff, layers, change type, risk, rationale). Use whenever the user asks to analyze, classify, or document a PR's commits, add a commit analysis table or review focus highlights to a PR description, help reviewers navigate a PR, or invokes pr-compass.
+description: Analyzes every commit of a GitHub pull request and updates the PR description with a Commit Analysis table (linked GitHub commit diff, layers, change type, risk, rationale). Use whenever the user asks to analyze, classify, or document a PR's commits, add a commit analysis table to a PR description, help reviewers navigate a PR, or invokes pr-compass.
 ---
 
 # Context
@@ -10,7 +10,7 @@ description: Analyzes every commit of a GitHub pull request and updates the PR d
 
 # Goal
 
-Turn a pull request's commit history into a clear review guide inside the PR description — **Review Focus Highlights** up top so reviewers spend energy where it matters most, followed by a **Commit Analysis** table classifying every commit by layer, change type, risk, and rationale with direct links to each commit diff on GitHub.
+Turn a pull request's commit history into a clear review guide inside the PR description — a **Commit Analysis** table classifying every commit by layer, change type, risk, and rationale with direct links to each commit diff on GitHub.
 
 # Steps
 
@@ -57,14 +57,13 @@ Use a **whole-PR diff first, targeted per-commit fallback** strategy for full ru
 
 First, align on the layer vocabulary — reuse the layer names already present in any preserved table rows, and check the repository's folder naming conventions (e.g. `feature`, `ui`, `data-access`, `domain`, `util`, `api`) or Nx project tags (`project.json` / `package.json` `nx.tags` such as `type:*` or `layer:*`) so layer names match how the team already talks about the codebase.
 
-Then apply the [Criteria](#criteria) below to determine each queued commit's **Layers**, **Change Type**, **Risk** (plus any applicable optional review flags), and a crisp one-sentence **Rationale** explaining *what* changed and *why* it carries that classification (do not just paraphrase the commit message). Keep layer names consistent across all rows of the table.
+Then apply the [Criteria](#criteria) below to determine each queued commit's **Layers**, **Change Type**, **Risk** (plus any applicable optional review flags), and a crisp one-sentence **Rationale** explaining *what* changed and *why* it carries that classification (do not just paraphrase the commit message; when a high-signal flag applies, name the specific detail to inspect). Keep layer names consistent across all rows of the table.
 
 ## 5. Build the PR compass section
 
 Assemble the markdown block using the [Output Format](#output-format) below:
 
 - Merge preserved rows and newly analyzed rows in chronological (oldest-first) order matching the PR's current `commits` list.
-- Write or refresh `## Review Focus Highlights` directly above `## Commit Analysis` using the full combined table (no need to re-read preserved commits' diffs).
 - Wrap the entire generated section in HTML markers (`<!-- pr-compass:start -->` and `<!-- pr-compass:end -->`) so future runs can update it cleanly without touching author-written PR context.
 
 ## 6. Update the PR description idempotently
@@ -72,7 +71,7 @@ Assemble the markdown block using the [Output Format](#output-format) below:
 Preserve everything the PR author wrote outside the markers:
 
 - **Markers already exist in `body`**: replace only the content between `<!-- pr-compass:start -->` and `<!-- pr-compass:end -->` (inclusive).
-- **Previous `## Review Focus Highlights` / `## Commit Analysis` exists without markers**: replace that section in place and wrap the updated output in the markers.
+- **Previous `## Commit Analysis` (or legacy `## Review Focus Highlights` + `## Commit Analysis`) exists without markers**: replace that section in place and wrap the updated output in the markers.
 - **No previous section exists**: keep the existing `body` verbatim and append a blank line followed by the marked section (or set the marked section as the full body if `body` is empty).
 
 Apply the update using `--body-file` (piped via stdin or a temporary file) rather than inline shell arguments so markdown tables, backticks, and quotes are never mangled:
@@ -88,7 +87,7 @@ EOF
 Reply concisely with:
 - The PR URL updated
 - Commits analyzed vs. reused (e.g. `2 new commits analyzed, 4 preserved, 1 stale removed`) and overall risk breakdown (e.g. `1 high, 2 medium, 3 low`)
-- Any notable flags surfaced in Review Focus Highlights
+- Any notable flags surfaced in the table (e.g. `breaking`, `migration`, `security`, `mixed-intent`, `needle`, `complex`)
 
 # Criteria
 
@@ -119,13 +118,6 @@ Use this exact structure inside the markers:
 
 ```markdown
 <!-- pr-compass:start -->
-## Review Focus Highlights
-
-- **Public API / contracts (if any)** — <Call out commits flagged `public-api` or `breaking` so reviewers check exported naming, types, and compatibility first.>
-- **<Highest-risk / flagged focus area>** — <Why commits with `🔴 high` risk or `migration` / `security` / `complex` flags deserve close attention and what specifically to verify (invariants, edge cases, rollback safety, error handling, or opportunities to simplify complex logic).>
-- **<Mixed-intent / surprises (if any)>** — <Flag commits marked `mixed-intent` or `needle` — e.g. diffs that contradict their message (`refactor:` altering behavior) or unusual/tricky spots reviewers should inspect closely.>
-- **Safe to skim** — <Group purely mechanical, scaffolding, docs, or test-only commits so reviewers know where they can move quickly.>
-
 ## Commit Analysis
 
 | Commit | Layers | Change Type | Risk | Rationale |
@@ -138,14 +130,6 @@ Use this exact structure inside the markers:
 
 ```markdown
 <!-- pr-compass:start -->
-## Review Focus Highlights
-
-- **Public API ([feat: scaffold discount calculator](https://github.com/acme/shop/pull/42/commits/1a2b3c4...))** — Introduces exported `DiscountCalculator` signature; verify method names and input types before digging into implementation details.
-- **Core pricing logic ([feat: apply tiered discount rules](https://github.com/acme/shop/pull/42/commits/8f12c3a...))** — High branching complexity across overlapping tiers (`complex`); verify rounding boundaries at tier thresholds and confirm zero-quantity carts cannot produce negative totals.
-- **Mixed intent ([refactor: simplify checkout adapter](https://github.com/acme/shop/pull/42/commits/4b91e0d...))** — Labeled as a refactor, but changes timeout retry behavior from 3 attempts to 1; review retry semantics carefully.
-- **Tricky spot ([fix: parse promo expiry timestamps](https://github.com/acme/shop/pull/42/commits/2e7a9c1...))** — Manually slices ISO date strings to work around a timezone parsing quirk (`needle`); double-check DST and non-UTC offset behavior.
-- **Safe to skim** — Test-only specs (`5d6e7f8`) and docs update (`9a0b1c2`) do not alter production behavior.
-
 ## Commit Analysis
 
 | Commit | Layers | Change Type | Risk | Rationale |
@@ -161,9 +145,8 @@ Use this exact structure inside the markers:
 
 # Rules
 
-- **Judge the diff, not the commit message**: A `refactor:` or `chore:` commit that changes runtime behavior is `behavioral` (or `structural`, `behavioral` with `mixed-intent`) and should be called out in Review Focus Highlights.
-- **Auto-surface high-signal flags**: Whenever any commit carries `public-api`, `breaking`, `migration`, `security`, `mixed-intent`, `needle`, or `complex`, surface it in **Review Focus Highlights** with what specifically to verify (e.g. contract shape and naming for `public-api`, rollback safety for `migration`, the exact tricky spot for `needle`, or branching/simplification opportunities for `complex`).
+- **Judge the diff, not the commit message**: A `refactor:` or `chore:` commit that changes runtime behavior is `behavioral` (or `structural`, `behavioral` with `mixed-intent`) — call out the hidden behavioral change explicitly in the **Rationale**.
+- **Name the trigger for high-signal flags**: Whenever a commit carries `public-api`, `breaking`, `migration`, `security`, `mixed-intent`, `needle`, or `complex`, state in the **Rationale** what specifically triggered it (e.g. exported symbol/contract shape for `public-api`, rollback impact for `migration`, the exact tricky spot for `needle`, or the branching hotspot for `complex`).
 - **Test-only commits**: Assign `test` and `structural` (production behavior is untouched).
 - **Link to the PR commit diff**: Always link each commit subject to `<pr-url>/commits/<full-sha>` so reviewers stay inside GitHub's PR review view. Escape `|`, `[`, and `]` inside commit subjects so links and table cells stay valid.
-- **Keep Review Focus Highlights selective**: Aim for 3–6 high-signal bullets. Highlighting every commit defeats the purpose of helping reviewers focus.
 - **Read-only git history**: Never amend, rebase, commit, or push. Only update the GitHub PR description.
